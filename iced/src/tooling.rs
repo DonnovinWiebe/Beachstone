@@ -1,4 +1,4 @@
-use beachstone_core::materials::{CoreColor, MaterialTheme};
+use beachstone_core::materials::coloring::{CoreColor, MaterialTheme};
 use iced::{Color, Theme, theme::Palette};
 
 /// Allows converting to `iced::Color`.
