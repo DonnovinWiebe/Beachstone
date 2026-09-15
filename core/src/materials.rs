@@ -1,5 +1,3 @@
-use std::cmp::PartialEq;
-
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// APP TRAITS //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod traits {
     use crate::materials::coloring::MaterialTheme;
