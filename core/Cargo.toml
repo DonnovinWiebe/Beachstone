@@ -6,3 +6,5 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+rand = "0.10.2"
+serde = { version = "1.0.229", features = ["derive"] }
