@@ -6,6 +6,8 @@ use crate::{components::{options::ButtonShapes, sizing::{BorderThickness, Corner
 /// Defines what a `Widget` needs to have.
 #[must_use = "Widgets do nothing unless added to the view."]
 pub trait Widget<'a, Signal, App: ThemeProvider> {
+    /// Mimics an existing widget. Please note that only formatting and styling information is copied in most situations.
+    fn mimic(base: &Self) -> Self;
     /// Assembles the completed widget into an `iced::Element` view object.
     fn build(self, app: &'a App) -> Element<'a, Signal>;
 }
@@ -20,6 +22,14 @@ pub struct Text {
 }
 // gives widget functionality to the text
 impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Text {
+    fn mimic(base: &Self) -> Self {
+        Self {
+            text: "void".to_string(),
+            color: base.color,
+            size: base.size,
+        }
+    }
+    
     fn build(self, app: &'a App) -> Element<'a, Signal> {
         iced::widget::Text::new(self.text)
             .size(self.size.size())
@@ -61,6 +71,19 @@ pub struct Panel<'a, Signal> {
     content: Option<Element<'a, Signal>>,
 }
 impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Panel<'a, Signal> {
+    fn mimic(base: &Self) -> Self {
+        Self {
+            material: base.material,
+            color: base.color,
+            depth: base.depth,
+            width: base.width,
+            height: base.height,
+            corner_radius: base.corner_radius,
+            internal_padding: base.internal_padding,
+            content: None,
+        }
+    }
+    
     fn build(self, app: &'a App) -> Element<'a, Signal> {
         // getting the internal content
         let content: Element<'a, Signal> = match self.content {
@@ -194,6 +217,18 @@ pub struct Button<'a, Signal> {
     content: Option<Element<'a, Signal>>,
 }
 impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, Signal> {
+    fn mimic(base: &Self) -> Self {
+        Self {
+            material: base.material,
+            color: base.color,
+            depth: base.depth,
+            shape: base.shape,
+            is_active: base.is_active,
+            signal: None,
+            content: None,
+        }
+    }
+    
     fn build(self, app: &'a App) -> Element<'a, Signal> {
         // getting the internal content
         let content: Element<'a, Signal> = match self.content {
