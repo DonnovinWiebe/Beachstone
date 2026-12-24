@@ -99,7 +99,7 @@ impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Pan
                     material: self.material,
                     color: self.color,
                     depth: self.depth,
-                }))
+                }, self.corner_radius))
                 .width(match self.width {
                     Width::Shrink => { Length::Shrink }
                     Width::Fill => { Length::Fill }
@@ -118,7 +118,7 @@ impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Pan
 impl<'a, Signal> Panel<'a, Signal> {
     // tools
     /// Returns a standard rounded background style.
-    fn style(app: &impl ThemeProvider, material_style: MaterialStyle) -> impl Fn(&Theme) -> container::Style {
+    fn style(app: &impl ThemeProvider, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme) -> container::Style {
         move |_| container::Style {
             background: Some(
                 material_style.color.materialized(
@@ -130,7 +130,7 @@ impl<'a, Signal> Panel<'a, Signal> {
             ),
             
             border: iced::Border::default()
-                .rounded(CornerRadius::Medium.size())
+                .rounded(corner_radius.size())
                 .width(0)
                 .color(Color::TRANSPARENT),
             
