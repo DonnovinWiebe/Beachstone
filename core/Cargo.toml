@@ -1,9 +1,12 @@
 [package]
 name = "beachstone-core"
-version = "0.1.0"
+version.workspace = true
+description = "The core elements for Beachstone."
+readme = "../README.md"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+
 
 [dependencies]
 rand = "0.10.2"

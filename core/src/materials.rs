@@ -528,6 +528,7 @@ pub mod coloring {
         #[must_use]
         pub fn danger() -> MaterialColor { MaterialColor::Crimson }
     }
+    
     /// The different themes available.
     #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
     pub enum MaterialTheme {

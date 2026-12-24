@@ -1,9 +1,10 @@
 use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material, MaterialStyle}, traits::ThemeProvider};
 use iced::{Color, Element, Length, Theme, widget::{button, container, space}};
 
-use crate::{components::{options::ButtonShapes, sizing::{CornerRadius, Height, Padding, Spacing, Width}}, tooling::IntoIcedColor};
+use crate::{components::{options::ButtonShapes, sizing::{BorderThickness, CornerRadius, Height, Padding, Spacing, TextSize, Width}}, tooling::IntoIcedColor};
 
 /// Defines what a `Widget` needs to have.
+#[must_use = "Widgets do nothing unless added to the view."]
 pub trait Widget<'a, Signal, App: ThemeProvider> {
     /// Assembles the completed widget into an `iced::Element` view object.
     fn build(self, app: &'a App) -> Element<'a, Signal>;
@@ -11,6 +12,44 @@ pub trait Widget<'a, Signal, App: ThemeProvider> {
 
 
 
+/// A basic text UI element.
+pub struct Text {
+    text: String,
+    color: MaterialColor,
+    size: TextSize,
+}
+// gives widget functionality to the text
+impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Text {
+    fn build(self, app: &'a App) -> Element<'a, Signal> {
+        iced::widget::Text::new(self.text)
+            .size(self.size.size())
+            .style(move |_theme| {
+                iced::widget::text::Style { color: Some(self.color.materialized(Material::Plastic, Depth::Flat, false, app.material_theme()).iced()) }
+            }).into()
+    }
+}
+impl Text {
+    // constructing
+    /// Creates a basic `Panel`.
+    pub fn new(text: &str) -> Text {
+        Text {
+            text: text.to_string(),
+            color: MaterialColor::StrongText,
+            size: TextSize::Body,
+        }
+    }
+
+    /// Sets the color of the `Text`.
+    pub fn color(mut self, color: MaterialColor) -> Self { self.color = color; self }
+
+    /// Sets the size of the `Text`.
+    pub fn size(mut self, size: TextSize) -> Self { self.size = size; self }
+}
+
+
+
+/// A basic rounded rectangle UI element.
+#[must_use = "Widgets do nothing unless added to the view."]
 pub struct Panel<'a, Signal> {
     material: Material,
     color: MaterialColor,
@@ -21,7 +60,7 @@ pub struct Panel<'a, Signal> {
     internal_padding: Padding,
     content: Option<Element<'a, Signal>>,
 }
-impl<'a, Signal: 'a, App: ThemeProvider> Widget<'a, Signal, App> for Panel<'a, Signal> {
+impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Panel<'a, Signal> {
     fn build(self, app: &'a App) -> Element<'a, Signal> {
         // getting the internal content
         let content: Element<'a, Signal> = match self.content {
@@ -56,10 +95,7 @@ impl<'a, Signal: 'a, App: ThemeProvider> Widget<'a, Signal, App> for Panel<'a, S
 impl<'a, Signal> Panel<'a, Signal> {
     // tools
     /// Returns a standard rounded background style.
-    fn style(
-        app: &impl ThemeProvider,
-        material_style: MaterialStyle,
-    ) -> impl Fn(&Theme) -> container::Style {
+    fn style(app: &impl ThemeProvider, material_style: MaterialStyle) -> impl Fn(&Theme) -> container::Style {
         move |_| container::Style {
             background: Some(
                 material_style.color.materialized(
@@ -105,6 +141,7 @@ impl<'a, Signal> Panel<'a, Signal> {
 
 
     // constructing
+    /// Creates a basic `Panel`.
     pub fn new() -> Panel<'a, Signal> {
         Panel {
             material: Material::Plastic,
@@ -118,59 +155,45 @@ impl<'a, Signal> Panel<'a, Signal> {
         }
     }
 
-    pub fn material(mut self, material: Material) -> Self {
-        self.material = material;
-        self
-    }
+    /// Sets the material of the `Panel`.
+    pub fn material(mut self, material: Material) -> Self { self.material = material; self }
 
-    pub fn color(mut self, color: MaterialColor) -> Self {
-        self.color = color;
-        self
-    }
+    /// Sets the color of the `Panel`.
+    pub fn color(mut self, color: MaterialColor) -> Self { self.color = color; self }
 
-    pub fn depth(mut self, depth: Depth) -> Self {
-        self.depth = depth;
-        self
-    }
+    /// Sets the depth of the `Panel`.
+    pub fn depth(mut self, depth: Depth) -> Self { self.depth = depth; self }
 
-    pub fn width(mut self, width: Width) -> Self {
-        self.width = width;
-        self
-    }
+    /// Sets the width of the `Panel`.
+    pub fn width(mut self, width: Width) -> Self { self.width = width; self }
 
-    pub fn height(mut self, height: Height) -> Self {
-        self.height = height;
-        self
-    }
+    /// Sets the height of the `Panel`.
+    pub fn height(mut self, height: Height) -> Self { self.height = height; self }
 
-    pub fn corner_radius(mut self, corner_radius: CornerRadius) -> Self {
-        self.corner_radius = corner_radius;
-        self
-    }
+    /// Sets the coner radius of the `Panel`.
+    pub fn corner_radius(mut self, corner_radius: CornerRadius) -> Self { self.corner_radius = corner_radius; self }
 
-    pub fn internal_padding(mut self, internal_padding: Padding) -> Self {
-        self.internal_padding = internal_padding;
-        self
-    }
+    /// Sets the internal padding of the `Panel`.
+    pub fn internal_padding(mut self, internal_padding: Padding) -> Self { self.internal_padding = internal_padding; self }
 
-    pub fn content(mut self, content: Element<'a, Signal>) -> Self {
-        self.content = Some(content);
-        self
-    }
+    /// Sets the content of the `Panel`.
+    pub fn content(mut self, content: Element<'a, Signal>) -> Self { self.content = Some(content); self }
 }
 
 
 
+/// A basic button UI component.
+#[must_use = "Widgets do nothing unless added to the view."]
 pub struct Button<'a, Signal> {
     material: Material,
     color: MaterialColor,
     depth: Depth,
     shape: ButtonShapes,
     is_active: bool,
-    signal: Signal,
+    signal: Option<Signal>,
     content: Option<Element<'a, Signal>>,
 }
-impl<'a, Signal: 'a, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, Signal> {
+impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, Signal> {
     fn build(self, app: &'a App) -> Element<'a, Signal> {
         // getting the internal content
         let content: Element<'a, Signal> = match self.content {
@@ -194,7 +217,7 @@ impl<'a, Signal: 'a, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, 
             });
         
         container(
-            if self.is_active { button.on_press(signal) }
+            if let Some(signal) = self.signal && self.is_active { button.on_press(signal) }
             else { button }
         )
         .padding(Padding::Micro.size())
@@ -204,10 +227,7 @@ impl<'a, Signal: 'a, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, 
 impl<'a, Signal: 'a> Button<'a, Signal> {
     // tools
     /// Returns a standard button style.
-    fn style(
-        app: &impl ThemeProvider,
-        material_style: MaterialStyle,
-    ) -> impl Fn(&Theme, button::Status) -> button::Style {
+    fn style(app: &impl ThemeProvider, material_style: MaterialStyle) -> impl Fn(&Theme, button::Status) -> button::Style {
         move |_, status| button::Style {
             background: Some(match status {
                 button::Status::Active | button::Status::Hovered => {
@@ -216,7 +236,7 @@ impl<'a, Signal: 'a> Button<'a, Signal> {
                         material_style.depth,
                         false,
                         app.material_theme(),
-                    ).into()
+                    ).iced().into()
                 }
                 
                 button::Status::Pressed | button::Status::Disabled => {
@@ -225,12 +245,12 @@ impl<'a, Signal: 'a> Button<'a, Signal> {
                         material_style.depth,
                         true,
                         app.material_theme(),
-                    ).into()
+                    ).iced().into()
                 }
             }),
             
             border: iced::Border::default()
-                .rounded(CornerRadii::Medium.size())
+                .rounded(CornerRadius::Medium.size())
                 .width(BorderThickness::Thin.size())
                 .color(match status {
                     button::Status::Active => {
@@ -239,7 +259,7 @@ impl<'a, Signal: 'a> Button<'a, Signal> {
                             material_style.depth,
                             false,
                             app.material_theme(),
-                        )
+                        ).iced()
                     }
                     
                     button::Status::Hovered | button::Status::Pressed | button::Status::Disabled=> {
@@ -248,7 +268,7 @@ impl<'a, Signal: 'a> Button<'a, Signal> {
                             material_style.depth,
                             true,
                             app.material_theme(),
-                        )
+                        ).iced()
                     }
                 }),
             
@@ -259,23 +279,60 @@ impl<'a, Signal: 'a> Button<'a, Signal> {
                         material_style.depth,
                         true,
                         app.material_theme(),
-                    )
+                    ).iced()
                 }
                 else { Color::TRANSPARENT },
-                offset: if material_style.depth == Depths::Proud { iced::Vector::new(0.0, 4.0) } else { iced::Vector::new(0.0, -4.0) },
+                offset: if material_style.depth == Depth::Proud { iced::Vector::new(0.0, 4.0) } else { iced::Vector::new(0.0, -4.0) },
                 blur_radius: 0.0,
             },
             
             text_color: {
-                MaterialColors::text().materialized(
+                MaterialColor::StrongText.materialized(
                     material_style.material,
                     material_style.depth,
                     false,
                     app.material_theme(),
-                )
+                ).iced()
             },
             
             snap: false,
         }
     }
+
+
+
+    // constructing
+    /// Creates a basic `Button`.
+    pub fn new() -> Button<'a, Signal> {
+        Button {
+            material: Material::Plastic,
+            color: MaterialColor::CardContent,
+            depth: Depth::Flat,
+            shape: ButtonShapes::Standard,
+            is_active: true,
+            signal: None,
+            content: None,
+        }
+    }
+
+    /// Sets the material of the `Button`.
+    pub fn material(mut self, material: Material) -> Self { self.material = material; self }
+
+    /// Sets the color of the `Button`.
+    pub fn color(mut self, color: MaterialColor) -> Self { self.color = color; self }
+
+    /// Sets the depth of the `Button`.
+    pub fn depth(mut self, depth: Depth) -> Self { self.depth = depth; self }
+
+    /// Sets the shape of the `Button`.
+    pub fn shape(mut self, shape: ButtonShapes) -> Self { self.shape = shape; self }
+
+    /// Sets the `is_active` value of the `Button`.
+    pub fn is_active(mut self, is_active: bool) -> Self { self.is_active = is_active; self }
+
+    /// Sets the signal of the `Button`.
+    pub fn signal(mut self, signal: Signal) -> Self { self.signal = Some(signal); self }
+
+    /// Sets the content of the `Button`.
+    pub fn content(mut self, content: Element<'a, Signal>) -> Self { self.content = Some(content); self }
 }

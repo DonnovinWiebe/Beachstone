@@ -1,6 +1,8 @@
 [package]
 name = "beachstone-iced"
-version = "0.1.0"
+version.workspace = true
+description = "The Iced elements for Beachstone."
+readme = "../README.md"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

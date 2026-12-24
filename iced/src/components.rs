@@ -235,11 +235,11 @@ pub mod sizing {
         #[must_use]
         pub fn size(&self) -> f32 {
             match self {
-                TextSize::Footnote => { 12.0 }
-                TextSize::Body => { 14.0 }
-                TextSize::SmallHeading => { 18.0 }
-                TextSize::LargeHeading => { 24.0 }
-                TextSize::Interactable => { 16.0 }
+                TextSize::Footnote => { 14.0 }
+                TextSize::Body => { 16.0 }
+                TextSize::SmallHeading => { 20.0 }
+                TextSize::LargeHeading => { 28.0 }
+                TextSize::Interactable => { 18.0 }
                 TextSize::Custom(size) => { *size }
             }
         }

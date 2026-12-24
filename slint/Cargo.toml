@@ -1,8 +1,11 @@
 [package]
 name = "beachstone-slint"
-version = "0.1.0"
+version.workspace = true
+description = "The Slint elements for Beachstone."
+readme = "../README.md"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+publish = false
 
 [dependencies]
