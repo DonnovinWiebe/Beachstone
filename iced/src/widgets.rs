@@ -12,6 +12,46 @@ pub mod standard {
         /// Assembles the completed widget into an `iced::Element` view object.
         fn build(self, app: &'a App) -> Element<'a, Signal>;
     }
+
+
+    
+    /// A standard spacing widget.
+    /// Please note that these will compete for space in a layout when set to Fill when there are more than one.
+    /// In a layout such as row![spacer(Fill), content, spacer(Fill)], each spacer will take 1/3 of the available space,
+    /// even if the content is set to be larger than its 1/3 slice, shrinking the container.
+    pub struct Spacer {
+        orientation: Orientation,
+        size: Spacing,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Spacer {
+        fn mimic(&self) -> Self {
+            Self {
+                orientation: self.orientation,
+                size: self.size,
+            }
+        }
+        
+        fn build(self, _app: &'a App) -> Element<'a, Signal> {
+            match self.orientation {
+                Orientation::Horizontal => {
+                    match self.size {
+                        Spacing::Fill => { space::horizontal().into() }
+                        _ => { space().width(self.size.size()).into() }
+                    }
+                }
+                Orientation::Vertical => {
+                    match self.size {
+                        Spacing::Fill => { space::vertical().into() }
+                        _ => { space().height(self.size.size()).into() }
+                    }
+                }
+            }
+        }
+    }
+    impl Spacer {
+        /// Creates a basic `Spacer`.
+        pub fn new(orientation: Orientation, size: Spacing) -> Spacer { Spacer { orientation, size } }
+    }
     
     
     
@@ -55,46 +95,6 @@ pub mod standard {
     
         /// Sets the size of the `Text`.
         pub fn size(mut self, size: TextSize) -> Self { self.size = size; self }
-    }
-
-
-    
-    /// A standard spacing widget.
-    /// Please note that these will compete for space in a layout when set to Fill when there are more than one.
-    /// In a layout such as row![spacer(Fill), content, spacer(Fill)], each spacer will take 1/3 of the available space,
-    /// even if the content is set to be larger than its 1/3 slice, shrinking the container.
-    pub struct Spacer {
-        orientation: Orientation,
-        size: Spacing,
-    }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Spacer {
-        fn mimic(&self) -> Self {
-            Self {
-                orientation: self.orientation,
-                size: self.size,
-            }
-        }
-        
-        fn build(self, _app: &'a App) -> Element<'a, Signal> {
-            match self.orientation {
-                Orientation::Horizontal => {
-                    match self.size {
-                        Spacing::Fill => { space::horizontal().into() }
-                        _ => { space().width(self.size.size()).into() }
-                    }
-                }
-                Orientation::Vertical => {
-                    match self.size {
-                        Spacing::Fill => { space::vertical().into() }
-                        _ => { space().height(self.size.size()).into() }
-                    }
-                }
-            }
-        }
-    }
-    impl Spacer {
-        /// Creates a basic `Spacer`.
-        pub fn new(orientation: Orientation, size: Spacing) -> Spacer { Spacer { orientation, size } }
     }
     
     
