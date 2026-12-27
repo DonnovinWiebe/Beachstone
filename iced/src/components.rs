@@ -2,21 +2,21 @@
 pub mod options {
     /// Allows choosing between two general forward and backward directions (advance and recede).
     #[derive(Debug, Clone, Copy, PartialEq)]
-    pub enum Directions {
+    pub enum Direction {
         Advance,
         Recede,
     }
     
     /// Allows custom `Widget`s to use horizontal or vertical orientation.
     #[derive(Debug, Clone, Copy, PartialEq)]
-    pub enum Orientations {
+    pub enum Orientation {
         Horizontal,
         Vertical,
     }
     
     /// Allows custom buttons to follow a predefined shape.
     #[derive(Debug, Clone, Copy, PartialEq)]
-    pub enum ButtonShapes {
+    pub enum ButtonShape {
         LowProfile,
         Minimal,
         Bloated,
@@ -26,7 +26,7 @@ pub mod options {
     
     /// The different modes that a date picker can be in.
     #[derive(Debug, Clone, Copy, PartialEq)]
-    pub enum DatePickerModes {
+    pub enum DatePickerMode {
         Hidden,
         ShowingDaysInMonth,
         ShowingMonthsInYear,
