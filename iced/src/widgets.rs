@@ -430,6 +430,7 @@ pub mod compound {
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
     
+    /// A general scrolling UI component.
     pub struct Scroll<'a, Signal> {
         orientation: Orientation,
         leading_space: Spacing,
