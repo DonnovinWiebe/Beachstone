@@ -74,6 +74,13 @@ pub mod material {
         /// Sinks into the background.
         Recessed,
     }
+
+    /// Used to differential light and dark colors clearly.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub enum Lightness {
+        Light,
+        Dark,
+    }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// MATERIALS //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 
@@ -84,7 +91,7 @@ pub mod material {
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COLORING //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod coloring {
-    use crate::materials::material::{Depth, Material};
+    use crate::materials::material::{Depth, Lightness, Material};
 
     /// Defines a framework agnostic base color object.
     /// 
@@ -165,22 +172,63 @@ pub mod coloring {
         WeakText,
     
         // standard colors
+        // reds
+        Wine,
         Crimson,
+        Brick,
         Salmon,
+        Blush,
+        Rose,
+
+        // oranges
+        Rust,
+        Tangerine,
         Amber,
+        Gold,
         Citrus,
+        Butter,
+
+        // greens
+        Olive,
+        Moss,
         Fern,
+        Forest,
         Sage,
         Mint,
+        Pine,
+
+        // blues
         Teal,
+        Petrol,
         Aqua,
         Sky,
+        Steel,
         Cobalt,
+        Navy,
+        
+        // purples
+        Indigo,
         Iris,
         Lavender,
         Plum,
+        Eggplant,
         Orchid,
-        Rose,
+        Mauve,
+        Mulberry,
+
+        // earths
+        Sand,
+        Tan,
+        Terracotta,
+        Clay,
+        Umber,
+        Cocoa,
+
+        // neutrals
+        Pearl,
+        Stone,
+        Slate,
+        Graphite,
     }
     impl MaterialColor {
         /// Gets the name of the color.
@@ -199,22 +247,63 @@ pub mod coloring {
                 MaterialColor::WeakText => "Weak Text".to_string(),
                 
                 // standard colors
+                // reds
+                MaterialColor::Wine => "Wine".to_string(),
                 MaterialColor::Crimson => "Crimson".to_string(),
+                MaterialColor::Brick => "Brick".to_string(),
                 MaterialColor::Salmon => "Salmon".to_string(),
+                MaterialColor::Blush => "Blush".to_string(),
+                MaterialColor::Rose => "Rose".to_string(),
+        
+                // oranges
+                MaterialColor::Rust => "Rust".to_string(),
+                MaterialColor::Tangerine => "Tangerine".to_string(),
                 MaterialColor::Amber => "Amber".to_string(),
+                MaterialColor::Gold => "Gold".to_string(),
                 MaterialColor::Citrus => "Citrus".to_string(),
+                MaterialColor::Butter => "Butter".to_string(),
+        
+                // greens
+                MaterialColor::Olive => "Olive".to_string(),
+                MaterialColor::Moss => "Moss".to_string(),
                 MaterialColor::Fern => "Fern".to_string(),
+                MaterialColor::Forest => "Forest".to_string(),
                 MaterialColor::Sage => "Sage".to_string(),
                 MaterialColor::Mint => "Mint".to_string(),
+                MaterialColor::Pine => "Pine".to_string(),
+        
+                // blues
                 MaterialColor::Teal => "Teal".to_string(),
+                MaterialColor::Petrol => "Petrol".to_string(),
                 MaterialColor::Aqua => "Aqua".to_string(),
                 MaterialColor::Sky => "Sky".to_string(),
+                MaterialColor::Steel => "Steel".to_string(),
                 MaterialColor::Cobalt => "Cobalt".to_string(),
+                MaterialColor::Navy => "Navy".to_string(),
+        
+                // purples
+                MaterialColor::Indigo => "Indigo".to_string(),
                 MaterialColor::Iris => "Iris".to_string(),
                 MaterialColor::Lavender => "Lavender".to_string(),
                 MaterialColor::Plum => "Plum".to_string(),
+                MaterialColor::Eggplant => "Eggplant".to_string(),
                 MaterialColor::Orchid => "Orchid".to_string(),
-                MaterialColor::Rose => "Rose".to_string(),
+                MaterialColor::Mauve => "Mauve".to_string(),
+                MaterialColor::Mulberry => "Mulberry".to_string(),
+        
+                // earths
+                MaterialColor::Sand => "Sand".to_string(),
+                MaterialColor::Tan => "Tan".to_string(),
+                MaterialColor::Terracotta => "Terracotta".to_string(),
+                MaterialColor::Clay => "Clay".to_string(),
+                MaterialColor::Umber => "Umber".to_string(),
+                MaterialColor::Cocoa => "Cocoa".to_string(),
+        
+                // neutrals
+                MaterialColor::Pearl => "Pearl".to_string(),
+                MaterialColor::Stone => "Stone".to_string(),
+                MaterialColor::Slate => "Slate".to_string(),
+                MaterialColor::Graphite => "Graphite".to_string(),
             }
         }
         
@@ -246,6 +335,11 @@ pub mod coloring {
                     Depth::Recessed => 0.04,
                 };
             }
+
+            let lightness = match theme {
+            MaterialTheme::Peach | MaterialTheme::Sunrise => { Lightness::Light }
+            MaterialTheme::Midnight | MaterialTheme::DarkForest => { Lightness::Dark }
+            };
             
             #[allow(clippy::match_same_arms)] // This just makes color theming more ergonomic to inspect and/or change later.
             match self {
@@ -275,7 +369,6 @@ pub mod coloring {
                     }
                 }
                 MaterialColor::CardHollow => {
-                    // darkened card
                     match theme {
                         MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(040.0, 0.40, 0.55 + shadow_modifier) },
                         MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(022.0, 0.40, 0.55 + shadow_modifier) },
@@ -284,7 +377,6 @@ pub mod coloring {
                     }
                 }
                 MaterialColor::CardHollowContent => {
-                    // darkened card content
                     match theme {
                         MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(160.0, 0.30, 0.60 + shadow_modifier) },
                         MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(340.0, 0.30, 0.60 + shadow_modifier) },
@@ -324,135 +416,285 @@ pub mod coloring {
                         MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(080.0, 0.17, 0.65 + shadow_modifier) },
                     }
                 }
-    
+
+
+                
                 // standard colors
+                // reds
+                MaterialColor::Wine => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.55, 0.56 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.55, 0.19 + shadow_modifier) },
+                    }
+                }
                 MaterialColor::Crimson => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.90, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.90, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.90, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.90, 0.28 + shadow_modifier) },
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.80, 0.68 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(000.0, 0.80, 0.30 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Brick => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(007.0, 0.55, 0.60 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(007.0, 0.55, 0.26 + shadow_modifier) },
                     }
                 }
                 MaterialColor::Salmon => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.28 + shadow_modifier) },
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.72 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(012.0, 1.00, 0.34 + shadow_modifier) },
                     }
                 }
-                MaterialColor::Amber => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 1.00, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 1.00, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 1.00, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 1.00, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Citrus => {
-                    
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(060.0, 0.85, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(060.0, 0.85, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(060.0, 0.85, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(060.0, 0.85, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Fern => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(100.0, 0.55, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(100.0, 0.55, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(100.0, 0.55, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(100.0, 0.55, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Sage => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.42, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.42, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.42, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.42, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Mint => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.67, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.67, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Teal => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Aqua => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.67, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.67, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Sky => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.67, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.67, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.67, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Cobalt => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.78, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.78, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.78, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.78, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Iris => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(250.0, 0.75, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(250.0, 0.75, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(250.0, 0.75, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(250.0, 0.75, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Lavender => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.65, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.65, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.65, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.65, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Plum => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(285.0, 0.55, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(285.0, 0.55, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(285.0, 0.55, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(285.0, 0.55, 0.28 + shadow_modifier) },
-                    }
-                }
-                MaterialColor::Orchid => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.62, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.62, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.62, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.62, 0.28 + shadow_modifier) },
+                MaterialColor::Blush => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(355.0, 0.55, 0.79 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(355.0, 0.55, 0.40 + shadow_modifier) },
                     }
                 }
                 MaterialColor::Rose => {
-                    match theme {
-                        MaterialTheme::Peach      => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.70 + shadow_modifier) },
-                        MaterialTheme::Sunrise    => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.70 + shadow_modifier) },
-                        MaterialTheme::Midnight   => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.28 + shadow_modifier) },
-                        MaterialTheme::DarkForest => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.28 + shadow_modifier) },
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.71 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(345.0, 0.75, 0.33 + shadow_modifier) },
+                    }
+                }
+
+                // oranges
+                MaterialColor::Rust => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(018.0, 0.72, 0.57 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(018.0, 0.72, 0.24 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Tangerine => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(025.0, 0.95, 0.66 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(025.0, 0.95, 0.33 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Amber => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(036.0, 1.00, 0.66 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(036.0, 1.00, 0.30 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Gold => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(047.0, 0.85, 0.62 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(047.0, 0.85, 0.29 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Citrus => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(058.0, 0.85, 0.68 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(058.0, 0.85, 0.30 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Butter => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(052.0, 0.75, 0.80 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(052.0, 0.75, 0.42 + shadow_modifier) },
+                    }
+                }
+
+                // greens
+                MaterialColor::Olive => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(068.0, 0.48, 0.52 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(068.0, 0.48, 0.21 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Moss => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(088.0, 0.33, 0.56 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(088.0, 0.33, 0.24 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Fern => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(105.0, 0.52, 0.66 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(105.0, 0.52, 0.29 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Forest => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.45, 0.50 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(135.0, 0.45, 0.17 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Sage => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(130.0, 0.18, 0.67 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(130.0, 0.18, 0.33 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Mint => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.65, 0.74 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(155.0, 0.65, 0.34 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Pine => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(165.0, 0.48, 0.48 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(165.0, 0.48, 0.16 + shadow_modifier) },
+                    }
+                }
+
+                // blues
+                MaterialColor::Teal => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.64 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(175.0, 0.65, 0.27 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Petrol => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.65, 0.50 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(192.0, 0.65, 0.18 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Aqua => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(190.0, 0.70, 0.72 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(190.0, 0.70, 0.33 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Sky => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(208.0, 0.72, 0.74 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(208.0, 0.72, 0.38 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Steel => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.25, 0.63 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(210.0, 0.25, 0.30 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Cobalt => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(224.0, 0.75, 0.68 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(224.0, 0.75, 0.33 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Navy => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(228.0, 0.58, 0.57 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(228.0, 0.58, 0.19 + shadow_modifier) },
+                    }
+                }
+
+                // purples
+                MaterialColor::Indigo => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(248.0, 0.48, 0.60 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(248.0, 0.48, 0.22 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Iris => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(252.0, 0.75, 0.73 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(252.0, 0.75, 0.36 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Lavender => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.60, 0.78 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(270.0, 0.60, 0.42 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Plum => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(286.0, 0.45, 0.62 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(286.0, 0.45, 0.26 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Eggplant => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(300.0, 0.38, 0.52 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(300.0, 0.38, 0.17 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Orchid => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.60, 0.72 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(315.0, 0.60, 0.33 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Mauve => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(325.0, 0.22, 0.66 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(325.0, 0.22, 0.32 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Mulberry => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(325.0, 0.55, 0.55 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(325.0, 0.55, 0.21 + shadow_modifier) },
+                    }
+                }
+
+                // earths
+                MaterialColor::Sand => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(040.0, 0.42, 0.73 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(040.0, 0.42, 0.37 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Tan => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(031.0, 0.42, 0.64 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(031.0, 0.42, 0.30 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Terracotta => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(016.0, 0.52, 0.63 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(016.0, 0.52, 0.31 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Clay => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(020.0, 0.30, 0.58 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(020.0, 0.30, 0.28 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Umber => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(030.0, 0.45, 0.51 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(030.0, 0.45, 0.19 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Cocoa => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(014.0, 0.35, 0.52 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(014.0, 0.35, 0.17 + shadow_modifier) },
+                    }
+                }
+
+                // neutrals
+                MaterialColor::Pearl => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(045.0, 0.14, 0.84 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(045.0, 0.14, 0.48 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Stone => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 0.09, 0.68 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(035.0, 0.09, 0.34 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Slate => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(215.0, 0.15, 0.60 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(215.0, 0.15, 0.27 + shadow_modifier) },
+                    }
+                }
+                MaterialColor::Graphite => {
+                    match lightness {
+                        Lightness::Light => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.08, 0.49 + shadow_modifier) },
+                        Lightness::Dark  => CoreColor { a: alpha, ..CoreColor::from_hsl(225.0, 0.08, 0.18 + shadow_modifier) },
                     }
                 }
             }
@@ -462,22 +704,63 @@ pub mod coloring {
         #[must_use]
         pub fn standard_colors() -> Vec<MaterialColor> {
             vec![
+                // reds
+                MaterialColor::Wine,
                 MaterialColor::Crimson,
+                MaterialColor::Brick,
                 MaterialColor::Salmon,
+                MaterialColor::Blush,
+                MaterialColor::Rose,
+        
+                // oranges
+                MaterialColor::Rust,
+                MaterialColor::Tangerine,
                 MaterialColor::Amber,
+                MaterialColor::Gold,
                 MaterialColor::Citrus,
+                MaterialColor::Butter,
+        
+                // greens
+                MaterialColor::Olive,
+                MaterialColor::Moss,
                 MaterialColor::Fern,
+                MaterialColor::Forest,
                 MaterialColor::Sage,
                 MaterialColor::Mint,
+                MaterialColor::Pine,
+        
+                // blues
                 MaterialColor::Teal,
+                MaterialColor::Petrol,
                 MaterialColor::Aqua,
                 MaterialColor::Sky,
+                MaterialColor::Steel,
                 MaterialColor::Cobalt,
+                MaterialColor::Navy,
+        
+                // purples
+                MaterialColor::Indigo,
                 MaterialColor::Iris,
                 MaterialColor::Lavender,
                 MaterialColor::Plum,
+                MaterialColor::Eggplant,
                 MaterialColor::Orchid,
-                MaterialColor::Rose,
+                MaterialColor::Mauve,
+                MaterialColor::Mulberry,
+        
+                // earths
+                MaterialColor::Sand,
+                MaterialColor::Tan,
+                MaterialColor::Terracotta,
+                MaterialColor::Clay,
+                MaterialColor::Umber,
+                MaterialColor::Cocoa,
+        
+                // neutrals
+                MaterialColor::Pearl,
+                MaterialColor::Stone,
+                MaterialColor::Slate,
+                MaterialColor::Graphite,
             ]
         }
         
