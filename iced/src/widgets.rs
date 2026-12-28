@@ -826,5 +826,13 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                 .build(app)
         }
     }
+    impl<'a, Signal> BasicPageHeader<'a, Signal> {
+        /// Creates a basic `BasicPageHeader`.
+        pub fn new() -> BasicPageHeader<'a, Signal> { BasicPageHeader { additional_content: Vec::new() } }
+        
+        /// Sets the panel height of the `BasicPageHeader`.
+        pub fn additional_content(mut self, additional_content: Vec<Element<'a, Signal>>) -> Self { self.additional_content = additional_content; self }
+
+    }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
