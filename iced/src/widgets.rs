@@ -413,13 +413,17 @@ pub mod standard {
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod compound {
-    use beachstone_core::materials::{traits::ThemeProvider};
+    use beachstone_core::materials::coloring::MaterialColor;
+use beachstone_core::materials::material::{Depth, Material};
+use beachstone_core::materials::{traits::ThemeProvider};
     use iced::{Element};
     use iced::widget::column;
     use iced::widget::row;
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
-    use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
+    use crate::components::sizing::{CornerRadius, Height, Padding, Width};
+use crate::widgets::standard::Panel;
+use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
     pub struct Scroll<'a, Signal> {
@@ -535,7 +539,7 @@ pub mod compound {
     }
     impl<'a, Signal> Scroll<'a, Signal> {
         /// Creates a basic `Scroll`.
-        pub fn new() -> Self {
+        pub fn new() -> Scroll<'a, Signal> {
             Self {
                 orientation: Orientation::Vertical,
                 leading_space: Spacing::Small,
@@ -574,6 +578,172 @@ pub mod compound {
 
         /// Sets the count of the `Scroll`.
         pub fn count(mut self, count: u32) -> Self { self.count = count; self }
+    }
+
+
+
+    pub struct RecessedScroll<'a, Signal> {
+        orientation: Orientation,
+        leading_space: Spacing,
+        trailing_space: Spacing,
+        content_spacing: Spacing,
+        list_gap: Spacing,
+        cross_leading_space: Spacing,
+        cross_trailing_space: Spacing,
+        hide_scrollbar: bool,
+        content: Vec<Element<'a, Signal>>,
+        count: u32,
+        panel_material: Material,
+        panel_color: MaterialColor,
+        panel_depth: Depth,
+        panel_width: Width,
+        panel_height: Height,
+        panel_corner_radius: CornerRadius,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for RecessedScroll<'a, Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                orientation: self.orientation,
+                leading_space: self.leading_space,
+                trailing_space: self.trailing_space,
+                content_spacing: self.content_spacing,
+                list_gap: self.list_gap,
+                cross_leading_space: self.cross_leading_space,
+                cross_trailing_space: self.cross_trailing_space,
+                hide_scrollbar: self.hide_scrollbar,
+                content: Vec::new(),
+                count: self.count,
+                panel_material: self.panel_material,
+                panel_color: self.panel_color,
+                panel_depth: self.panel_depth,
+                panel_width: self.panel_width,
+                panel_height: self.panel_height,
+                panel_corner_radius: self.panel_corner_radius,
+            }
+        }
+
+        fn build(self, app: &'a App) -> Element<'a, Signal> {
+            Panel::new()
+                .material(self.panel_material)
+                .color(self.panel_color)
+                .depth(self.panel_depth)
+                .width(self.panel_width)
+                .height(self.panel_height)
+                .corner_radius(self.panel_corner_radius)
+                .internal_padding(Padding::None)
+                .content({
+                    let scroll = Scroll::new()
+                        .orientation(self.orientation)
+                        .leading_space(self.leading_space)
+                        .trailing_space(self.trailing_space)
+                        .content_spacing(self.content_spacing)
+                        .list_gap(self.list_gap)
+                        .hide_scrollbar(self.hide_scrollbar)
+                        .content(self.content)
+                        .count(self.count)
+                        .build(app);
+                    
+                    match self.orientation {
+                        Orientation::Vertical => {
+                            row![
+                                Spacer::new(Orientation::Horizontal, self.cross_leading_space).build(app),
+                                scroll,
+                                Spacer::new(Orientation::Horizontal, self.cross_trailing_space).build(app),
+                            ]
+                            .spacing(0)
+                            .into()
+                        }
+
+                        Orientation::Horizontal => {
+                            column![
+                                Spacer::new(Orientation::Vertical, self.cross_leading_space).build(app),
+                                scroll,
+                                Spacer::new(Orientation::Vertical, self.cross_trailing_space).build(app),
+                            ]
+                            .spacing(0)
+                            .into()
+                        }
+                    }
+                })
+                .build(app)
+        }
+    }
+    impl<'a, Signal> RecessedScroll<'a, Signal> {
+        /// Creates a basic `Scroll`.
+        pub fn new() -> RecessedScroll<'a, Signal> {
+            Self {
+                orientation: Orientation::Vertical,
+                leading_space: Spacing::Small,
+                trailing_space: Spacing::Small,
+                content_spacing: Spacing::Small,
+                list_gap: Spacing::Small,
+                cross_leading_space: Spacing::Small,
+                cross_trailing_space: Spacing::Small,
+                hide_scrollbar: false,
+                content: Vec::new(),
+                count: 1,
+                panel_material: Material::Plastic,
+                panel_color: MaterialColor::CardHollow,
+                panel_depth: Depth::Recessed,
+                panel_width: Width::MediumCard,
+                panel_height: Height::MediumCard,
+                panel_corner_radius: CornerRadius::Medium,
+            }
+        }
+
+        /// Sets the orientation of the `RecessedScroll`.
+        pub fn orientation(mut self, orientation: Orientation) -> Self { self.orientation = orientation; self }
+
+        /// Sets the leading space of the `RecessedScroll`.
+        pub fn leading_space(mut self, leading_space: Spacing) -> Self { self.leading_space = leading_space; self }
+
+        /// Sets the trailing space of the `RecessedScroll`.
+        pub fn trailing_space(mut self, trailing_space: Spacing) -> Self { self.trailing_space = trailing_space; self }
+
+        /// Sets the leading and trailing space of the `RecessedScroll`.
+        pub fn leading_trailing_space(self, space: Spacing) -> Self { self.leading_space(space).trailing_space(space) }
+
+        /// Sets the content spacing of the `RecessedScroll`.
+        pub fn content_spacing(mut self, content_spacing: Spacing) -> Self { self.content_spacing = content_spacing; self }
+
+        /// Sets the list gap of the `RecessedScroll`.
+        pub fn list_gap(mut self, list_gap: Spacing) -> Self { self.list_gap = list_gap; self }
+
+        /// Sets the cross leading space of the `RecessedScroll`.
+        pub fn cross_leading_space(mut self, cross_leading_space: Spacing) -> Self { self.cross_leading_space = cross_leading_space; self }
+
+        /// Sets the cross trailing space of the `RecessedScroll`.
+        pub fn cross_trailing_space(mut self, cross_trailing_space: Spacing) -> Self { self.cross_trailing_space = cross_trailing_space; self }
+
+        /// Sets the cross leading and trailing space of the `RecessedScroll`.
+        pub fn cross_leading_trailing_space(self, space: Spacing) -> Self { self.cross_leading_space(space).cross_trailing_space(space) }
+
+        /// Sets the `hide_scrollbar` value of the `RecessedScroll`.
+        pub fn hide_scrollbar(mut self, hide_scrollbar: bool) -> Self { self.hide_scrollbar = hide_scrollbar; self }
+
+        /// Sets the content of the `RecessedScroll`.
+        pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
+
+        /// Sets the count of the `RecessedScroll`.
+        pub fn count(mut self, count: u32) -> Self { self.count = count; self }
+
+        /// Sets the panel material of the `RecessedScroll`.
+        pub fn panel_material(mut self, panel_material: Material) -> Self { self.panel_material = panel_material; self }
+
+        /// Sets the panel color of the `RecessedScroll`.
+        pub fn panel_color(mut self, panel_color: MaterialColor) -> Self { self.panel_color = panel_color; self }
+
+        /// Sets the panel depth of the `RecessedScroll`.
+        pub fn panel_depth(mut self, panel_depth: Depth) -> Self { self.panel_depth = panel_depth; self }
+
+        /// Sets the panel width of the `RecessedScroll`.
+        pub fn panel_width(mut self, panel_width: Width) -> Self { self.panel_width = panel_width; self }
+
+        /// Sets the panel height of the `RecessedScroll`.
+        pub fn panel_height(mut self, panel_height: Height) -> Self { self.panel_height = panel_height; self }
+
+        /// Sets the panel corner radius of the `RecessedScroll`.
+        pub fn panel_corner_radius(mut self, panel_corner_radius: CornerRadius) -> Self { self.panel_corner_radius = panel_corner_radius; self }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
