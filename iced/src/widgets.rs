@@ -420,78 +420,9 @@ pub mod compound {
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
-    
-    /// A general scrolling UI component.
-    pub struct Scroll<'a, Signal> {
-        orientation: Orientation,
-        leading_space: Spacing,
-        trailing_space: Spacing,
-        content_spacing: Spacing,
-        hide_scrollbar: bool,
-        content: Vec<Element<'a, Signal>>,
-    }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Scroll<'a, Signal> {
-        fn mimic(&self) -> Self {
-            Self {
-                orientation: self.orientation,
-                leading_space: self.leading_space,
-                trailing_space: self.trailing_space,
-                content_spacing: self.content_spacing,
-                hide_scrollbar: self.hide_scrollbar,
-                content: Vec::new(),
-            }
-        }
-        
-        fn build(self, app: &'a App) -> Element<'a, Signal> {
-            ComplexScroll::new()
-                .orientation(self.orientation)
-                .leading_space(self.leading_space)
-                .trailing_space(self.trailing_space)
-                .content_spacing(self.content_spacing)
-                .hide_scrollbar(self.hide_scrollbar)
-                .content(self.content)
-                .build(app)
-        }
-    }
-    impl<'a, Signal> Scroll<'a, Signal> {
-        /// Creates a basic `Scroll`.
-        pub fn new() -> Self {
-            Self {
-                orientation: Orientation::Vertical,
-                leading_space: Spacing::Small,
-                trailing_space: Spacing::Small,
-                content_spacing: Spacing::Small,
-                hide_scrollbar: false,
-                content: Vec::new(),
-            }
-        }
-
-        /// Sets the orientation of the `Scroll`.
-        pub fn orientation(mut self, orientation: Orientation) -> Self { self.orientation = orientation; self }
-
-        /// Sets the leading space of the `Scroll`.
-        pub fn leading_space(mut self, leading_space: Spacing) -> Self { self.leading_space = leading_space; self }
-
-        /// Sets the trailing space of the `Scroll`.
-        pub fn trailing_space(mut self, trailing_space: Spacing) -> Self { self.trailing_space = trailing_space; self }
-
-        /// Sets the leading and trailing space of the `Scroll`.
-        pub fn leading_trailing_space(self, space: Spacing) -> Self { self.leading_space(space).trailing_space(space) }
-
-        /// Sets the content spacing of the `Scroll`.
-        pub fn content_spacing(mut self, content_spacing: Spacing) -> Self { self.content_spacing = content_spacing; self }
-
-        /// Sets the `hide_scrollbar` value of the `Scroll`.
-        pub fn hide_scrollbar(mut self, hide_scrollbar: bool) -> Self { self.hide_scrollbar = hide_scrollbar; self }
-
-        /// Sets the content of the `Scroll`.
-        pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
-    }
-
-
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
-    pub struct ComplexScroll<'a, Signal> {
+    pub struct Scroll<'a, Signal> {
         orientation: Orientation,
         leading_space: Spacing,
         trailing_space: Spacing,
@@ -501,7 +432,7 @@ pub mod compound {
         content: Vec<Element<'a, Signal>>,
         count: u32,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for ComplexScroll<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Scroll<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 orientation: self.orientation,
@@ -602,8 +533,8 @@ pub mod compound {
             }
         }
     }
-    impl<'a, Signal> ComplexScroll<'a, Signal> {
-        /// Creates a basic `ComplexScroll`.
+    impl<'a, Signal> Scroll<'a, Signal> {
+        /// Creates a basic `Scroll`.
         pub fn new() -> Self {
             Self {
                 orientation: Orientation::Vertical,
@@ -617,31 +548,31 @@ pub mod compound {
             }
         }
 
-        /// Sets the orientation of the `ComplexScroll`.
+        /// Sets the orientation of the `Scroll`.
         pub fn orientation(mut self, orientation: Orientation) -> Self { self.orientation = orientation; self }
 
-        /// Sets the leading space of the `ComplexScroll`.
+        /// Sets the leading space of the `Scroll`.
         pub fn leading_space(mut self, leading_space: Spacing) -> Self { self.leading_space = leading_space; self }
 
-        /// Sets the trailing space of the `ComplexScroll`.
+        /// Sets the trailing space of the `Scroll`.
         pub fn trailing_space(mut self, trailing_space: Spacing) -> Self { self.trailing_space = trailing_space; self }
 
-        /// Sets the leading and trailing space of the `ComplexScroll`.
+        /// Sets the leading and trailing space of the `Scroll`.
         pub fn leading_trailing_space(self, space: Spacing) -> Self { self.leading_space(space).trailing_space(space) }
 
-        /// Sets the content spacing of the `ComplexScroll`.
+        /// Sets the content spacing of the `Scroll`.
         pub fn content_spacing(mut self, content_spacing: Spacing) -> Self { self.content_spacing = content_spacing; self }
 
-        /// Sets the list gap of the `ComplexScroll`.
+        /// Sets the list gap of the `Scroll`.
         pub fn list_gap(mut self, list_gap: Spacing) -> Self { self.list_gap = list_gap; self }
 
-        /// Sets the `hide_scrollbar` value of the `ComplexScroll`.
+        /// Sets the `hide_scrollbar` value of the `Scroll`.
         pub fn hide_scrollbar(mut self, hide_scrollbar: bool) -> Self { self.hide_scrollbar = hide_scrollbar; self }
 
-        /// Sets the content of the `ComplexScroll`.
+        /// Sets the content of the `Scroll`.
         pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
 
-        /// Sets the count of the `ComplexScroll`.
+        /// Sets the count of the `Scroll`.
         pub fn count(mut self, count: u32) -> Self { self.count = count; self }
     }
 }
