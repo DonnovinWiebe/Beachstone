@@ -452,63 +452,14 @@ pub mod compound {
         }
         
         fn build(self, app: &'a App) -> Element<'a, Signal> {
-            // the content to be used
-            let mut display_content: Vec<Element<'a, Signal>> = self.content;
-            // adding spacing between the elements
-            let c = display_content.len() - 1;
-            for i in c..=0 {
-                display_content.insert(i, Spacer::new(self.orientation, self.content_spacing).build(app));
-            }
-            // adding leading and trailing space
-            display_content.insert(0, Spacer::new(self.orientation, self.leading_space).build(app));
-            display_content.push(Spacer::new(self.orientation, self.trailing_space).build(app));
-            
-            // building
-            match self.orientation {
-                // vertical scroll
-                Orientation::Vertical => {
-                    // hidden scrollbar
-                    if self.hide_scrollbar {
-                        scrollable({
-                            column(display_content)
-                            .spacing(0)
-                        })
-                        .direction(Direction::Vertical(Scrollbar::hidden()))
-                        .into()
-                    }
-
-                    // shown scrollbar
-                    else {
-                        scrollable({
-                            column(display_content)
-                            .spacing(0)
-                        })
-                        .into()
-                    }
-                }
-
-                // horizontal scroll
-                Orientation::Horizontal => {
-                    // hidden scrollbar
-                    if self.hide_scrollbar {
-                        scrollable({
-                            row(display_content)
-                            .spacing(0)
-                        })
-                        .direction(Direction::Horizontal(Scrollbar::hidden()))
-                        .into()
-                    }
-
-                    // shown scrollbar
-                    else {
-                        scrollable({
-                            row(display_content)
-                            .spacing(0)
-                        })
-                        .into()
-                    }
-                }
-            }
+            ComplexScroll::new()
+                .orientation(self.orientation)
+                .leading_space(self.leading_space)
+                .trailing_space(self.trailing_space)
+                .content_spacing(self.content_spacing)
+                .hide_scrollbar(self.hide_scrollbar)
+                .content(self.content)
+                .build(app)
         }
     }
     impl<'a, Signal> Scroll<'a, Signal> {
@@ -544,6 +495,163 @@ pub mod compound {
 
         /// Sets the content of the `Scroll`.
         pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
+    }
+
+
+
+    /// Splits a the content into a `Scroll` with multiple rows/columns.
+    pub struct ComplexScroll<'a, Signal> {
+        orientation: Orientation,
+        leading_space: Spacing,
+        trailing_space: Spacing,
+        content_spacing: Spacing,
+        list_gap: Spacing,
+        hide_scrollbar: bool,
+        content: Vec<Element<'a, Signal>>,
+        count: u32,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for ComplexScroll<'a, Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                orientation: self.orientation,
+                leading_space: self.leading_space,
+                trailing_space: self.trailing_space,
+                content_spacing: self.content_spacing,
+                list_gap: self.list_gap,
+                hide_scrollbar: self.hide_scrollbar,
+                content: Vec::new(),
+                count: self.count,
+            }
+        }
+        
+        fn build(mut self, app: &'a App) -> Element<'a, Signal> {
+            // creating as many lists as there are in self.count
+            let mut collections: Vec<Vec<Element<'a, Signal>>> = Vec::new();
+            for _ in 0..self.count { collections.push(Vec::new()); }
+
+            // splitting self.content into the lists
+            for i in 0..self.content.len() {
+                for n in 0..self.count {
+                    if i % self.count as usize == n as usize {
+                        collections[n as usize].push(self.content.remove(0));
+                        break;
+                    }
+                }
+            }
+
+            // adding spacing to the lists
+            for n in 0..(self.count as usize) {
+                // adding spacing between the elements
+                let n_len = collections[n].len();
+                for i in (1..n_len).rev() {
+                    collections[n].insert(i, Spacer::new(self.orientation, self.content_spacing).build(app));
+                }
+                // adding leading and trailing space
+                collections[n].insert(0, Spacer::new(self.orientation, self.leading_space).build(app));
+                collections[n].push(Spacer::new(self.orientation, self.trailing_space).build(app));
+            }
+
+            // building the lists
+            match self.orientation {
+                // vertical scroll
+                Orientation::Vertical => {
+                    let columns: Vec<Element<'a, Signal>> = collections
+                        .into_iter()
+                        .map(|collection| column(collection).spacing(0).into())
+                        .collect();
+                    
+                    // hidden scrollbar
+                    if self.hide_scrollbar {
+                        scrollable({
+                            row(columns)
+                            .spacing(self.list_gap.size())
+                        })
+                        .direction(Direction::Vertical(Scrollbar::hidden()))
+                        .into()
+                    }
+
+                    // shown scrollbar
+                    else {
+                        scrollable({
+                            row(columns)
+                            .spacing(self.list_gap.size())
+                        })
+                        .direction(Direction::Vertical(Scrollbar::default()))
+                        .into()
+                    }
+                }
+
+                // horizontal scroll
+                Orientation::Horizontal => {
+                    let rows: Vec<Element<'a, Signal>> = collections
+                        .into_iter()
+                        .map(|collection| row(collection).spacing(0).into())
+                        .collect();
+
+                    // hidden scrollbar
+                    if self.hide_scrollbar {
+                        scrollable({
+                            column(rows)
+                            .spacing(self.list_gap.size())
+                        })
+                        .direction(Direction::Horizontal(Scrollbar::hidden()))
+                        .into()
+                    }
+
+                    // shown scrollbar
+                    else {
+                        scrollable({
+                            column(rows)
+                            .spacing(self.list_gap.size())
+                        })
+                        .direction(Direction::Horizontal(Scrollbar::default()))
+                        .into()
+                    }
+                }
+            }
+        }
+    }
+    impl<'a, Signal> ComplexScroll<'a, Signal> {
+        /// Creates a basic `ComplexScroll`.
+        pub fn new() -> Self {
+            Self {
+                orientation: Orientation::Vertical,
+                leading_space: Spacing::Small,
+                trailing_space: Spacing::Small,
+                content_spacing: Spacing::Small,
+                list_gap: Spacing::Small,
+                hide_scrollbar: false,
+                content: Vec::new(),
+                count: 1,
+            }
+        }
+
+        /// Sets the orientation of the `ComplexScroll`.
+        pub fn orientation(mut self, orientation: Orientation) -> Self { self.orientation = orientation; self }
+
+        /// Sets the leading space of the `ComplexScroll`.
+        pub fn leading_space(mut self, leading_space: Spacing) -> Self { self.leading_space = leading_space; self }
+
+        /// Sets the trailing space of the `ComplexScroll`.
+        pub fn trailing_space(mut self, trailing_space: Spacing) -> Self { self.trailing_space = trailing_space; self }
+
+        /// Sets the leading and trailing space of the `ComplexScroll`.
+        pub fn leading_trailing_space(self, space: Spacing) -> Self { self.leading_space(space).trailing_space(space) }
+
+        /// Sets the content spacing of the `ComplexScroll`.
+        pub fn content_spacing(mut self, content_spacing: Spacing) -> Self { self.content_spacing = content_spacing; self }
+
+        /// Sets the list gap of the `ComplexScroll`.
+        pub fn list_gap(mut self, list_gap: Spacing) -> Self { self.list_gap = list_gap; self }
+
+        /// Sets the `hide_scrollbar` value of the `ComplexScroll`.
+        pub fn hide_scrollbar(mut self, hide_scrollbar: bool) -> Self { self.hide_scrollbar = hide_scrollbar; self }
+
+        /// Sets the content of the `ComplexScroll`.
+        pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
+
+        /// Sets the count of the `ComplexScroll`.
+        pub fn count(mut self, count: u32) -> Self { self.count = count; self }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
