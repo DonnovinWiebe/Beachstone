@@ -417,14 +417,17 @@ pub mod standard {
 pub mod compound {
     use beachstone_core::materials::coloring::MaterialColor;
 use beachstone_core::materials::material::{Depth, Material};
+use beachstone_core::materials::traits::PageProvider;
 use beachstone_core::materials::{traits::ThemeProvider};
-    use iced::{Element};
-    use iced::widget::column;
+    use iced::alignment::Vertical::Center;
+use iced::{Element, Length};
+    use iced::widget::{column, container, stack};
     use iced::widget::row;
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
-    use crate::components::sizing::{CornerRadius, Height, Padding, Width};
-use crate::widgets::standard::Panel;
+    use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
+    use iced_font_awesome::fa_icon_solid as icon;
+use crate::widgets::standard::{Panel, Text};
 use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
@@ -749,6 +752,79 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
 
         /// Sets the panel corner radius of the `PanelScroll`.
         pub fn panel_corner_radius(mut self, panel_corner_radius: CornerRadius) -> Self { self.panel_corner_radius = panel_corner_radius; self }
+    }
+
+
+
+    /// A simple page header.
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct BasicPageHeader<'a, Signal> {
+        additional_content: Vec<Element<'a, Signal>>,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider + PageProvider> Widget<'a, Signal, App> for BasicPageHeader<'a, Signal> {
+        fn mimic(&self) -> Self { Self { additional_content: Vec::new() } }
+
+        fn build(self, app: &'a App) -> Element<'a, Signal> {
+            let mut positioned_addition_content = self.additional_content;
+            positioned_addition_content.insert(0, Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app));
+
+            Panel::new()
+                .material(Material::Acrylic)
+                .width(Width::Fill)
+                .color(MaterialColor::Card)
+                .depth(Depth::Proud)
+                .internal_padding(Padding::Small)
+                .content({
+                    // this holds the title and the additional content all within the main header background bar
+                    stack![
+                        // additional content
+                        container(
+                            row(positioned_addition_content)
+                            .align_y(Center)
+                            .spacing(Spacing::Large.size())
+                        )
+                        .height(Length::Fill)
+                        .align_y(Center),
+    
+                        // main content
+                        container(
+                            row![
+                                Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
+    
+                                Panel::new()
+                                    .material(Material::Plastic)
+                                    .width(Width::Shrink)
+                                    .color(MaterialColor::CardContent)
+                                    .depth(Depth::Proud)
+                                    .internal_padding(Padding::Small)
+                                    .content({
+                                        row![
+                                            Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
+                                            icon(&app.page_icon()),
+                                            Spacer::new(Orientation::Horizontal, Spacing::Small).build(app),
+                                            Text::new(&app.page_name())
+                                                .size(TextSize::LargeHeading)
+                                                .build(app),
+                                            Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
+                                        ]
+                                        .align_y(Center)
+                                        .spacing(Spacing::None.size())
+                                        .into()
+                                    })
+                                    .build(app),
+    
+                                Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
+                            ]
+                            .align_y(Center)
+                            .spacing(Spacing::Large.size())
+                        )
+                        .height(Length::Fill)
+                        .align_y(Center),
+                    ]
+                    .into()
+                })
+                .build(app)
+        }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
