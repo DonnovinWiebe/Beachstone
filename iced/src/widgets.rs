@@ -655,7 +655,7 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                         Orientation::Vertical => {
                             row![
                                 Spacer::new(Orientation::Horizontal, self.cross_leading_space).build(app),
-                                scroll,
+                                container(scroll).width(Length::Fill),
                                 Spacer::new(Orientation::Horizontal, self.cross_trailing_space).build(app),
                             ]
                             .spacing(0)
@@ -665,7 +665,7 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                         Orientation::Horizontal => {
                             column![
                                 Spacer::new(Orientation::Vertical, self.cross_leading_space).build(app),
-                                scroll,
+                                container(scroll).height(Length::Fill),
                                 Spacer::new(Orientation::Vertical, self.cross_trailing_space).build(app),
                             ]
                             .spacing(0)
