@@ -80,7 +80,6 @@ pub mod standard {
         }
     }
     impl Text {
-        // constructing
         /// Creates a basic `Panel`.
         pub fn new(text: &str) -> Text {
             Text {
@@ -157,7 +156,6 @@ pub mod standard {
         }
     }
     impl<'a, Signal> Panel<'a, Signal> {
-        // tools
         /// Returns a standard rounded background style.
         fn style(app: &impl ThemeProvider, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme) -> container::Style {
             move |_| container::Style {
@@ -202,9 +200,6 @@ pub mod standard {
             }
         }
     
-    
-    
-        // constructing
         /// Creates a basic `Panel`.
         pub fn new() -> Panel<'a, Signal> {
             Panel {
@@ -301,7 +296,6 @@ pub mod standard {
         }
     }
     impl<'a, Signal: 'a> Button<'a, Signal> {
-        // tools
         /// Returns a standard button style.
         fn style(app: &impl ThemeProvider, material_style: MaterialStyle) -> impl Fn(&Theme, button::Status) -> button::Style {
             move |_, status| button::Style {
@@ -375,9 +369,6 @@ pub mod standard {
             }
         }
     
-    
-    
-        // constructing
         /// Creates a basic `Button`.
         pub fn new() -> Button<'a, Signal> {
             Button {
