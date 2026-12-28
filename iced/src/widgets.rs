@@ -19,6 +19,7 @@ pub mod standard {
     /// Please note that these will compete for space in a layout when set to Fill when there are more than one.
     /// In a layout such as row![spacer(Fill), content, spacer(Fill)], each spacer will take 1/3 of the available space,
     /// even if the content is set to be larger than its 1/3 slice, shrinking the container.
+    #[must_use = "Widgets do nothing unless added to the view."]
     pub struct Spacer {
         orientation: Orientation,
         size: Spacing,
@@ -56,6 +57,7 @@ pub mod standard {
     
     
     /// A basic text UI element.
+    #[must_use = "Widgets do nothing unless added to the view."]
     pub struct Text {
         text: String,
         color: MaterialColor,
@@ -426,6 +428,7 @@ use crate::widgets::standard::Panel;
 use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
+    #[must_use = "Widgets do nothing unless added to the view."]
     pub struct Scroll<'a, Signal> {
         orientation: Orientation,
         leading_space: Spacing,
@@ -582,7 +585,9 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
 
 
 
-    pub struct RecessedScroll<'a, Signal> {
+    /// A simpler way to make a `Scroll` nested in a `Panel`
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct PanelScroll<'a, Signal> {
         orientation: Orientation,
         leading_space: Spacing,
         trailing_space: Spacing,
@@ -600,7 +605,7 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
         panel_height: Height,
         panel_corner_radius: CornerRadius,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for RecessedScroll<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for PanelScroll<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 orientation: self.orientation,
@@ -668,9 +673,9 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                 .build(app)
         }
     }
-    impl<'a, Signal> RecessedScroll<'a, Signal> {
-        /// Creates a basic `Scroll`.
-        pub fn new() -> RecessedScroll<'a, Signal> {
+    impl<'a, Signal> PanelScroll<'a, Signal> {
+        /// Creates a basic `PanelScroll`.
+        pub fn new() -> PanelScroll<'a, Signal> {
             Self {
                 orientation: Orientation::Vertical,
                 leading_space: Spacing::Small,
@@ -691,58 +696,58 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
             }
         }
 
-        /// Sets the orientation of the `RecessedScroll`.
+        /// Sets the orientation of the `PanelScroll`.
         pub fn orientation(mut self, orientation: Orientation) -> Self { self.orientation = orientation; self }
 
-        /// Sets the leading space of the `RecessedScroll`.
+        /// Sets the leading space of the `PanelScroll`.
         pub fn leading_space(mut self, leading_space: Spacing) -> Self { self.leading_space = leading_space; self }
 
-        /// Sets the trailing space of the `RecessedScroll`.
+        /// Sets the trailing space of the `PanelScroll`.
         pub fn trailing_space(mut self, trailing_space: Spacing) -> Self { self.trailing_space = trailing_space; self }
 
-        /// Sets the leading and trailing space of the `RecessedScroll`.
+        /// Sets the leading and trailing space of the `PanelScroll`.
         pub fn leading_trailing_space(self, space: Spacing) -> Self { self.leading_space(space).trailing_space(space) }
 
-        /// Sets the content spacing of the `RecessedScroll`.
+        /// Sets the content spacing of the `PanelScroll`.
         pub fn content_spacing(mut self, content_spacing: Spacing) -> Self { self.content_spacing = content_spacing; self }
 
-        /// Sets the list gap of the `RecessedScroll`.
+        /// Sets the list gap of the `PanelScroll`.
         pub fn list_gap(mut self, list_gap: Spacing) -> Self { self.list_gap = list_gap; self }
 
-        /// Sets the cross leading space of the `RecessedScroll`.
+        /// Sets the cross leading space of the `PanelScroll`.
         pub fn cross_leading_space(mut self, cross_leading_space: Spacing) -> Self { self.cross_leading_space = cross_leading_space; self }
 
-        /// Sets the cross trailing space of the `RecessedScroll`.
+        /// Sets the cross trailing space of the `PanelScroll`.
         pub fn cross_trailing_space(mut self, cross_trailing_space: Spacing) -> Self { self.cross_trailing_space = cross_trailing_space; self }
 
-        /// Sets the cross leading and trailing space of the `RecessedScroll`.
+        /// Sets the cross leading and trailing space of the `PanelScroll`.
         pub fn cross_leading_trailing_space(self, space: Spacing) -> Self { self.cross_leading_space(space).cross_trailing_space(space) }
 
-        /// Sets the `hide_scrollbar` value of the `RecessedScroll`.
+        /// Sets the `hide_scrollbar` value of the `PanelScroll`.
         pub fn hide_scrollbar(mut self, hide_scrollbar: bool) -> Self { self.hide_scrollbar = hide_scrollbar; self }
 
-        /// Sets the content of the `RecessedScroll`.
+        /// Sets the content of the `PanelScroll`.
         pub fn content(mut self, content: Vec<Element<'a, Signal>>) -> Self { self.content = content; self }
 
-        /// Sets the count of the `RecessedScroll`.
+        /// Sets the count of the `PanelScroll`.
         pub fn count(mut self, count: u32) -> Self { self.count = count; self }
 
-        /// Sets the panel material of the `RecessedScroll`.
+        /// Sets the panel material of the `PanelScroll`.
         pub fn panel_material(mut self, panel_material: Material) -> Self { self.panel_material = panel_material; self }
 
-        /// Sets the panel color of the `RecessedScroll`.
+        /// Sets the panel color of the `PanelScroll`.
         pub fn panel_color(mut self, panel_color: MaterialColor) -> Self { self.panel_color = panel_color; self }
 
-        /// Sets the panel depth of the `RecessedScroll`.
+        /// Sets the panel depth of the `PanelScroll`.
         pub fn panel_depth(mut self, panel_depth: Depth) -> Self { self.panel_depth = panel_depth; self }
 
-        /// Sets the panel width of the `RecessedScroll`.
+        /// Sets the panel width of the `PanelScroll`.
         pub fn panel_width(mut self, panel_width: Width) -> Self { self.panel_width = panel_width; self }
 
-        /// Sets the panel height of the `RecessedScroll`.
+        /// Sets the panel height of the `PanelScroll`.
         pub fn panel_height(mut self, panel_height: Height) -> Self { self.panel_height = panel_height; self }
 
-        /// Sets the panel corner radius of the `RecessedScroll`.
+        /// Sets the panel corner radius of the `PanelScroll`.
         pub fn panel_corner_radius(mut self, panel_corner_radius: CornerRadius) -> Self { self.panel_corner_radius = panel_corner_radius; self }
     }
 }
