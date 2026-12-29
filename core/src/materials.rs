@@ -41,6 +41,9 @@ use crate::materials::coloring::MaterialColor;
         /// Defines a clear, blurred material.
         FrostedGlass,
     }
+    impl Default for Material {
+        fn default() -> Self { Material::Plastic }
+    }
     
     
     
@@ -54,6 +57,11 @@ use crate::materials::coloring::MaterialColor;
         pub color: MaterialColor,
         /// The `Depth` being used.
         pub depth: Depth,
+    }
+    impl Default for MaterialStyle {
+        fn default() -> Self {
+            MaterialStyle { material: Material::default(), color: MaterialColor::default(), depth: Depth::default() }
+        }
     }
     impl MaterialStyle {
         /// Returns if this style casts a shadow.
@@ -76,6 +84,9 @@ use crate::materials::coloring::MaterialColor;
         /// Sinks into the background.
         Recessed,
     }
+    impl Default for Depth {
+        fn default() -> Self { Depth::Flat }
+    }
 
     /// Used to differential light and dark colors clearly.
     #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -93,7 +104,9 @@ use crate::materials::coloring::MaterialColor;
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COLORING //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod coloring {
-    use serde::{Deserialize, Serialize};
+    use std::default;
+
+use serde::{Deserialize, Serialize};
 
 use crate::materials::material::{Depth, Lightness, Material};
 
@@ -234,6 +247,9 @@ use crate::materials::material::{Depth, Lightness, Material};
         Stone,
         Slate,
         Graphite,
+    }
+    impl Default for MaterialColor {
+        fn default() -> Self { MaterialColor::Card }
     }
     impl MaterialColor {
         /// Gets the name of the color.
