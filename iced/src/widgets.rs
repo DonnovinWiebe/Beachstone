@@ -2,13 +2,14 @@
 pub mod standard {
     use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material, MaterialStyle}, traits::ThemeProvider};
     use iced::{Color, Element, Length, Theme, widget::{button, container, space}};
-    use crate::{components::{options::{ButtonShape, Orientation}, sizing::{BorderThickness, CornerRadius, Height, Padding, Spacing, TextSize, Width}}, tooling::IntoIcedColor};
+    use crate::{components::{options::{ButtonShape, Orientation}, sizing::{BorderThickness, CornerRadius, Height, Padding, Spacing, TextSize, Width}}, preset::{button::ButtonPreset, panel::PanelPreset}, tooling::IntoIcedColor};
     
     /// Defines what a `Widget` needs to have.
     #[must_use = "Widgets do nothing unless added to the view."]
     pub trait Widget<'a, Signal, App: ThemeProvider> {
         /// Mimics an existing widget. Please note that only formatting and styling information is copied in most situations.
         fn mimic(&self) -> Self;
+        
         /// Assembles the completed widget into an `iced::Element` view object.
         fn build(self, app: &'a App) -> Element<'a, Signal>;
     }
@@ -215,6 +216,19 @@ pub mod standard {
                 content: None,
             }
         }
+        
+        /// Conforms a `Panel` to a given `PanelPreset`.
+        pub fn preset(self, preset: PanelPreset) -> Self {
+            let mut panel = self;
+            if let Some(material) = preset.material { panel = panel.material(material) }
+            if let Some(color) = preset.color { panel = panel.color(color); }
+            if let Some(depth) = preset.depth { panel = panel.depth(depth) }
+            if let Some(width) = preset.width { panel = panel.width(width); }
+            if let Some(height) = preset.height { panel = panel.height(height); }
+            if let Some(corner_radius) = preset.corner_radius { panel = panel.corner_radius(corner_radius); }
+            if let Some(internal_padding) = preset.internal_padding { panel = panel.internal_padding(internal_padding); }
+            panel
+        }
     
         /// Sets the material of the `Panel`.
         pub fn material(mut self, material: Material) -> Self { self.material = material; self }
@@ -370,7 +384,17 @@ pub mod standard {
                 snap: false,
             }
         }
-    
+
+        /// Conforms a `Button` to a given `ButtonPreset`.
+        pub fn preset(self, preset: ButtonPreset) -> Self {
+            let mut button = self;
+            if let Some(material) = preset.material { button = button.material(material) }
+            if let Some(color) = preset.color { button = button.color(color); }
+            if let Some(depth) = preset.depth { button = button.depth(depth) }
+            if let Some(shape) = preset.shape { button = button.shape(shape); }
+            button
+        }
+        
         /// Creates a basic `Button`.
         pub fn new() -> Button<'a, Signal> {
             Button {
@@ -416,19 +440,19 @@ pub mod standard {
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod compound {
     use beachstone_core::materials::coloring::MaterialColor;
-use beachstone_core::materials::material::{Depth, Material};
-use beachstone_core::materials::traits::PageProvider;
-use beachstone_core::materials::{traits::ThemeProvider};
+    use beachstone_core::materials::material::{Depth, Material};
+    use beachstone_core::materials::traits::PageProvider;
+    use beachstone_core::materials::{traits::ThemeProvider};
     use iced::alignment::Vertical::Center;
-use iced::{Element, Length};
+    use iced::{Element, Length};
     use iced::widget::{column, container, stack};
     use iced::widget::row;
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
     use iced_font_awesome::fa_icon_solid as icon;
-use crate::widgets::standard::{Panel, Text};
-use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
+    use crate::widgets::standard::{Panel, Text};
+    use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
     #[must_use = "Widgets do nothing unless added to the view."]
