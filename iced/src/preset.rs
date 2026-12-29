@@ -2,6 +2,7 @@ pub mod panel {
     use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material}};
     use crate::components::sizing::{CornerRadius, Height, Padding, Width};
 
+    /// Defines a preset for `Panel`s.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct PanelPreset {
         pub material: Option<Material>,
@@ -40,6 +41,7 @@ pub mod button {
     use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material}};
     use crate::components::options::ButtonShape;
 
+    /// Defines a preset for `Button`s.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct ButtonPreset {
         pub material: Option<Material>,
