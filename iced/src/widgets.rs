@@ -441,6 +441,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
         hide_scrollbar: bool,
         content: Vec<Element<'a, Signal>>,
         count: u32,
+        width: Width,
+        height: Height,
     }
     impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Scroll<'a, Signal> {
         fn mimic(&self) -> Self {
@@ -453,6 +455,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                 hide_scrollbar: self.hide_scrollbar,
                 content: Vec::new(),
                 count: self.count,
+                width: self.width,
+                height: self.height,
             }
         }
         
@@ -499,6 +503,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                             .spacing(self.list_gap.size())
                         })
                         .direction(Direction::Vertical(Scrollbar::hidden()))
+                        .width(self.width.size())
+                        .height(self.height.size())
                         .into()
                     }
 
@@ -509,6 +515,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                             .spacing(self.list_gap.size())
                         })
                         .direction(Direction::Vertical(Scrollbar::default()))
+                        .width(self.width.size())
+                        .height(self.height.size())
                         .into()
                     }
                 }
@@ -527,6 +535,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                             .spacing(self.list_gap.size())
                         })
                         .direction(Direction::Horizontal(Scrollbar::hidden()))
+                        .width(self.width.size())
+                        .height(self.height.size())
                         .into()
                     }
 
@@ -537,6 +547,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                             .spacing(self.list_gap.size())
                         })
                         .direction(Direction::Horizontal(Scrollbar::default()))
+                        .width(self.width.size())
+                        .height(self.height.size())
                         .into()
                     }
                 }
@@ -555,6 +567,8 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                 hide_scrollbar: false,
                 content: Vec::new(),
                 count: 1,
+                width: Width::Fill,
+                height: Height::Fill
             }
         }
 
@@ -584,6 +598,13 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
 
         /// Sets the count of the `Scroll`.
         pub fn count(mut self, count: u32) -> Self { self.count = count; self }
+        
+        /// Sets the width of the `Scroll`.
+        pub fn width(mut self, width: Width) -> Self { self.width = width; self }
+    
+        /// Sets the height of the `Scroll`.
+        pub fn height(mut self, height: Height) -> Self { self.height = height; self }
+    
     }
 
 
@@ -655,7 +676,7 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                         Orientation::Vertical => {
                             row![
                                 Spacer::new(Orientation::Horizontal, self.cross_leading_space).build(app),
-                                container(scroll).width(Length::Fill),
+                                scroll,
                                 Spacer::new(Orientation::Horizontal, self.cross_trailing_space).build(app),
                             ]
                             .spacing(0)
@@ -665,7 +686,7 @@ use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::st
                         Orientation::Horizontal => {
                             column![
                                 Spacer::new(Orientation::Vertical, self.cross_leading_space).build(app),
-                                container(scroll).height(Length::Fill),
+                                scroll,
                                 Spacer::new(Orientation::Vertical, self.cross_trailing_space).build(app),
                             ]
                             .spacing(0)
