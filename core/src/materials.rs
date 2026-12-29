@@ -27,10 +27,12 @@ pub mod traits {
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// MATERIALS //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod material {
-    use crate::materials::coloring::MaterialColor;
+    use serde::{Deserialize, Serialize};
+
+use crate::materials::coloring::MaterialColor;
 
     /// Defines different material types that can be used to style custom widgets.
-    #[derive(Debug, Clone, Copy, PartialEq)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub enum Material {
         /// Defines an opaque material.
         Plastic,
@@ -44,7 +46,7 @@ pub mod material {
     
     /// Allows various widgets to be created with a full material style
     /// in a single parameter instead of several parameters.
-    #[derive(Debug, Clone, Copy, PartialEq)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub struct MaterialStyle {
         /// The base `Material` being used.
         pub material: Material,
@@ -65,7 +67,7 @@ pub mod material {
     /// `Flat` means that the content is flat with its surroundings (no shadow).
     /// `Proud` means the the content is raised above its surroundings.
     /// `Recessed` means the content is lowered into its surroundings.
-    #[derive(Debug, Clone, Copy, PartialEq)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub enum Depth {
         /// No protrusion.
         Flat,
@@ -76,7 +78,7 @@ pub mod material {
     }
 
     /// Used to differential light and dark colors clearly.
-    #[derive(Debug, Clone, Copy, PartialEq)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub enum Lightness {
         Light,
         Dark,
@@ -91,11 +93,14 @@ pub mod material {
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COLORING //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod coloring {
-    use crate::materials::material::{Depth, Lightness, Material};
+    use serde::{Deserialize, Serialize};
+
+use crate::materials::material::{Depth, Lightness, Material};
 
     /// Defines a framework agnostic base color object.
     /// 
     /// Please note that the values are in the range `0.0..=1.0`.
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub struct CoreColor {
         pub r: f32,
         pub g: f32,
@@ -158,7 +163,7 @@ pub mod coloring {
     }
 
     /// A list of all perdetermined colors.
-    #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub enum MaterialColor {
         // theming
         Background,
@@ -813,7 +818,7 @@ pub mod coloring {
     }
     
     /// The different themes available.
-    #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
     pub enum MaterialTheme {
         Peach,
         Sunrise,
