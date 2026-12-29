@@ -28,8 +28,7 @@ pub mod traits {
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// MATERIALS //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod material {
     use serde::{Deserialize, Serialize};
-
-use crate::materials::coloring::MaterialColor;
+    use crate::materials::coloring::MaterialColor;
 
     /// Defines different material types that can be used to style custom widgets.
     #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -104,11 +103,8 @@ use crate::materials::coloring::MaterialColor;
 
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COLORING //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod coloring {
-    use std::default;
-
-use serde::{Deserialize, Serialize};
-
-use crate::materials::material::{Depth, Lightness, Material};
+    use serde::{Deserialize, Serialize};
+    use crate::materials::material::{Depth, Lightness, Material};
 
     /// Defines a framework agnostic base color object.
     /// 
@@ -840,6 +836,9 @@ use crate::materials::material::{Depth, Lightness, Material};
         Sunrise,
         Midnight,
         DarkForest,
+    }
+    impl Default for MaterialTheme {
+        fn default() -> Self { MaterialTheme::Midnight }
     }
     impl MaterialTheme {
         /// Gets the theme's name.
