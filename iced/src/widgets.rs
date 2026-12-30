@@ -221,7 +221,7 @@ use crate::preset::panel_text_input::PanelTextInputPreset;
                 width: Width::Shrink,
                 height: Height::Shrink,
                 corner_radius: CornerRadius::Medium,
-                internal_padding: Padding::Medium,
+                internal_padding: Padding::Small,
                 content: None,
             }
         }
