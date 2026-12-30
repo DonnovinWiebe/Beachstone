@@ -588,7 +588,7 @@ use crate::preset::panel_text_input::PanelTextInputPreset;
                 material: Material::Plastic,
                 color: MaterialColor::CardContent,
                 depth: Depth::Flat,
-                width: Width::MediumCard,
+                width: Width::MediumField,
                 height: Height::Shrink,
                 corner_radius: CornerRadius::Medium,
                 internal_padding: Padding::Micro,
