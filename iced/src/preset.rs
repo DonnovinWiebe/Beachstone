@@ -66,15 +66,15 @@ pub mod scroll {
     /// Defines a preset for `Scroll`s.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct ScrollPreset {
-        orientation: Option<Orientation>,
-        leading_space: Option<Spacing>,
-        trailing_space: Option<Spacing>,
-        content_spacing: Option<Spacing>,
-        list_gap: Option<Spacing>,
-        hide_scrollbar: Option<bool>,
-        count: Option<u32>,
-        width: Option<Width>,
-        height: Option<Height>,
+        pub orientation: Option<Orientation>,
+        pub leading_space: Option<Spacing>,
+        pub trailing_space: Option<Spacing>,
+        pub content_spacing: Option<Spacing>,
+        pub list_gap: Option<Spacing>,
+        pub hide_scrollbar: Option<bool>,
+        pub count: Option<u32>,
+        pub width: Option<Width>,
+        pub height: Option<Height>,
     }
 }
 
@@ -87,21 +87,21 @@ pub mod panel_scroll {
     /// Defines a preset for `PanelScroll`s.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct PanelScrollPreset {
-        orientation: Option<Orientation>,
-        leading_space: Option<Spacing>,
-        trailing_space: Option<Spacing>,
-        content_spacing: Option<Spacing>,
-        list_gap: Option<Spacing>,
-        cross_leading_space: Option<Spacing>,
-        cross_trailing_space: Option<Spacing>,
-        hide_scrollbar: Option<bool>,
-        count: Option<u32>,
-        panel_material: Option<Material>,
-        panel_color: Option<MaterialColor>,
-        panel_depth: Option<Depth>,
-        panel_width: Option<Width>,
-        panel_height: Option<Height>,
-        panel_corner_radius: Option<CornerRadius>,
+        pub orientation: Option<Orientation>,
+        pub leading_space: Option<Spacing>,
+        pub trailing_space: Option<Spacing>,
+        pub content_spacing: Option<Spacing>,
+        pub list_gap: Option<Spacing>,
+        pub cross_leading_space: Option<Spacing>,
+        pub cross_trailing_space: Option<Spacing>,
+        pub hide_scrollbar: Option<bool>,
+        pub count: Option<u32>,
+        pub panel_material: Option<Material>,
+        pub panel_color: Option<MaterialColor>,
+        pub panel_depth: Option<Depth>,
+        pub panel_width: Option<Width>,
+        pub panel_height: Option<Height>,
+        pub panel_corner_radius: Option<CornerRadius>,
     }
 
     pub const RECESSED_PANEL_SCROLL_PRESET: PanelScrollPreset = PanelScrollPreset {

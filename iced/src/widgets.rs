@@ -450,6 +450,8 @@ pub mod compound {
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
+use crate::preset::panel_scroll::PanelScrollPreset;
+use crate::preset::scroll::ScrollPreset;
     use iced_font_awesome::fa_icon_solid as icon;
     use crate::widgets::standard::{Panel, Text};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
@@ -594,6 +596,21 @@ pub mod compound {
                 width: Width::Fill,
                 height: Height::Fill
             }
+        }
+
+        /// Conforms a `Scroll` to a given `ScrollPreset`.
+        pub fn preset(self, preset: ScrollPreset) -> Self {
+            let mut scroll = self;
+            if let Some(orientation) = preset.orientation { scroll = scroll.orientation(orientation) }
+            if let Some(leading_space) = preset.leading_space { scroll = scroll.leading_space(leading_space) }
+            if let Some(trailing_space) = preset.trailing_space { scroll = scroll.trailing_space(trailing_space) }
+            if let Some(content_spacing) = preset.content_spacing { scroll = scroll.content_spacing(content_spacing) }
+            if let Some(list_gap) = preset.list_gap { scroll = scroll.list_gap(list_gap) }
+            if let Some(hide_scrollbar) = preset.hide_scrollbar { scroll = scroll.hide_scrollbar(hide_scrollbar) }
+            if let Some(count) = preset.count { scroll = scroll.count(count) }
+            if let Some(width) = preset.width { scroll = scroll.width(width) }
+            if let Some(height) = preset.height { scroll = scroll.height(height) }
+            scroll
         }
 
         /// Sets the orientation of the `Scroll`.
@@ -742,6 +759,27 @@ pub mod compound {
                 panel_height: Height::MediumCard,
                 panel_corner_radius: CornerRadius::Medium,
             }
+        }
+
+        /// Conforms a `PanelScroll` to a given `PanelScrollPreset`.
+        pub fn preset(self, preset: PanelScrollPreset) -> Self {
+            let mut panel_scroll = self;
+            if let Some(orientation) = preset.orientation { panel_scroll = panel_scroll.orientation(orientation) }
+            if let Some(leading_space) = preset.leading_space { panel_scroll = panel_scroll.leading_space(leading_space) }
+            if let Some(trailing_space) = preset.trailing_space { panel_scroll = panel_scroll.trailing_space(trailing_space) }
+            if let Some(content_spacing) = preset.content_spacing { panel_scroll = panel_scroll.content_spacing(content_spacing) }
+            if let Some(list_gap) = preset.list_gap { panel_scroll = panel_scroll.list_gap(list_gap) }
+            if let Some(cross_leading_space) = preset.cross_leading_space { panel_scroll = panel_scroll.cross_leading_space(cross_leading_space) }
+            if let Some(cross_trailing_space) = preset.cross_trailing_space { panel_scroll = panel_scroll.cross_trailing_space(cross_trailing_space) }
+            if let Some(hide_scrollbar) = preset.hide_scrollbar { panel_scroll = panel_scroll.hide_scrollbar(hide_scrollbar) }
+            if let Some(count) = preset.count { panel_scroll = panel_scroll.count(count) }
+            if let Some(panel_material) = preset.panel_material { panel_scroll = panel_scroll.panel_material(panel_material) }
+            if let Some(panel_color) = preset.panel_color { panel_scroll = panel_scroll.panel_color(panel_color) }
+            if let Some(panel_depth) = preset.panel_depth { panel_scroll = panel_scroll.panel_depth(panel_depth) }
+            if let Some(panel_width) = preset.panel_width { panel_scroll = panel_scroll.panel_width(panel_width) }
+            if let Some(panel_height) = preset.panel_height { panel_scroll = panel_scroll.panel_height(panel_height) }
+            if let Some(panel_corner_radius) = preset.panel_corner_radius { panel_scroll = panel_scroll.panel_corner_radius(panel_corner_radius) }
+            panel_scroll
         }
 
         /// Sets the orientation of the `PanelScroll`.
