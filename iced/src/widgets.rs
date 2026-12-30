@@ -7,10 +7,10 @@ pub mod standard {
     use iced::{Color, Element, Length, Theme};
     use iced::widget::{button, container, space, text_input};
     use crate::components::options::ButtonShape;
-use crate::components::sizing::{BorderThickness, CornerRadius, Height, Padding, TextSize, Width};
+    use crate::components::sizing::{BorderThickness, CornerRadius, Height, Padding, TextSize, Width};
     use crate::preset::button::ButtonPreset;
-use crate::preset::panel::PanelPreset;
-use crate::preset::panel_text_input::PanelTextInputPreset;
+    use crate::preset::panel::PanelPreset;
+    use crate::preset::panel_text_input::PanelTextInputPreset;
     use crate::tooling::IntoIcedColor;
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}};
 
@@ -63,6 +63,36 @@ use crate::preset::panel_text_input::PanelTextInputPreset;
     impl Spacer {
         /// Creates a basic `Spacer`.
         pub fn new(orientation: Orientation, size: Spacing) -> Spacer { Spacer { orientation, size } }
+    }
+
+
+
+    /// Adds space around a UI element.
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct Pad<'a, Signal> {
+        padding: Padding,
+        content: Option<Element<'a, Signal>>,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Pad<'a, Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                padding: self.padding,
+                content: None,
+            }
+        }
+
+        fn build(self, _app: &'a App) -> Element<'a, Signal> {
+            container(self.content)
+                .padding(self.padding.size())
+                .into()
+        }
+    }
+    impl<'a, Signal> Pad<'a, Signal> {
+        /// Creates a basic `Pad`.
+        pub fn new(padding: Padding) -> Pad<'a, Signal> { Pad { padding, content: None } }
+
+        /// Sets the content of the `Pad`.
+        pub fn content(mut self, content: Element<'a, Signal>) -> Self { self.content = Some(content); self }
     }
     
     
@@ -670,10 +700,11 @@ pub mod compound {
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
+    use crate::preset::panel::CARD_PANEL_PRESET;
     use crate::preset::panel_scroll::PanelScrollPreset;
     use crate::preset::scroll::ScrollPreset;
     use iced_font_awesome::fa_icon_solid as icon;
-    use crate::widgets::standard::{Panel, Text};
+    use crate::widgets::standard::{Pad, Panel, Text};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
@@ -1071,71 +1102,115 @@ pub mod compound {
             let mut positioned_addition_content = self.additional_content;
             positioned_addition_content.insert(0, Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app));
 
-            Panel::new()
-                .material(Material::Acrylic)
-                .width(Width::Fill)
-                .color(MaterialColor::Card)
-                .depth(Depth::Proud)
-                .internal_padding(Padding::Small)
-                .content({
-                    // this holds the title and the additional content all within the main header background bar
-                    stack![
-                        // additional content
-                        container(
-                            row(positioned_addition_content)
-                            .align_y(Center)
-                            .spacing(Spacing::Large.size())
-                        )
-                        .height(Length::Fill)
-                        .align_y(Center),
-    
-                        // main content
-                        container(
-                            row![
-                                Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
-    
-                                Panel::new()
-                                    .material(Material::Plastic)
-                                    .width(Width::Shrink)
-                                    .color(MaterialColor::CardContent)
-                                    .depth(Depth::Proud)
-                                    .internal_padding(Padding::Small)
-                                    .content({
-                                        row![
-                                            Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
-                                            icon(&app.page_icon()),
-                                            Spacer::new(Orientation::Horizontal, Spacing::Small).build(app),
-                                            Text::new(&app.page_name())
-                                                .size(TextSize::LargeHeading)
-                                                .build(app),
-                                            Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
-                                        ]
-                                        .align_y(Center)
-                                        .spacing(Spacing::None.size())
-                                        .into()
-                                    })
-                                    .build(app),
-    
-                                Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
-                            ]
-                            .align_y(Center)
-                            .spacing(Spacing::Large.size())
-                        )
-                        .height(Length::Fill)
-                        .align_y(Center),
-                    ]
-                    .into()
-                })
-                .build(app)
+            Pad::new(Padding::Micro).content(
+                Panel::new()
+                    .material(Material::Acrylic)
+                    .width(Width::Fill)
+                    .color(MaterialColor::Card)
+                    .depth(Depth::Proud)
+                    .internal_padding(Padding::Small)
+                    .content({
+                        // this holds the title and the additional content all within the main header background bar
+                        stack![
+                            // additional content
+                            container(
+                                row(positioned_addition_content)
+                                .align_y(Center)
+                                .spacing(Spacing::Large.size())
+                            )
+                            .height(Length::Fill)
+                            .align_y(Center),
+        
+                            // main content
+                            container(
+                                row![
+                                    Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
+        
+                                    Panel::new()
+                                        .material(Material::Plastic)
+                                        .width(Width::Shrink)
+                                        .color(MaterialColor::CardContent)
+                                        .depth(Depth::Proud)
+                                        .internal_padding(Padding::Small)
+                                        .content({
+                                            row![
+                                                Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
+                                                icon(&app.page_icon()),
+                                                Spacer::new(Orientation::Horizontal, Spacing::Small).build(app),
+                                                Text::new(&app.page_name())
+                                                    .size(TextSize::LargeHeading)
+                                                    .build(app),
+                                                Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
+                                            ]
+                                            .align_y(Center)
+                                            .spacing(Spacing::None.size())
+                                            .into()
+                                        })
+                                        .build(app),
+        
+                                    Spacer::new(Orientation::Horizontal, Spacing::Fill).build(app),
+                                ]
+                                .align_y(Center)
+                                .spacing(Spacing::Large.size())
+                            )
+                            .height(Length::Fill)
+                            .align_y(Center),
+                        ]
+                        .into()
+                    })
+                    .build(app)
+            )
+            .build(app)
         }
     }
     impl<'a, Signal> BasicPageHeader<'a, Signal> {
         /// Creates a basic `BasicPageHeader`.
         pub fn new() -> BasicPageHeader<'a, Signal> { BasicPageHeader { additional_content: Vec::new() } }
         
-        /// Sets the panel height of the `BasicPageHeader`.
+        /// Sets the additional content of the `BasicPageHeader`.
         pub fn additional_content(mut self, additional_content: Vec<Element<'a, Signal>>) -> Self { self.additional_content = additional_content; self }
 
+    }
+
+
+    
+    /// A simple navigation side panel.
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct BasicNavigationPanel<'a, Signal> {
+        page_pointers: Vec<Element<'a, Signal>>,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for BasicNavigationPanel<'a, Signal> {
+        fn mimic(&self) -> Self { todo!() }
+
+        fn build(self, app: &'a App) -> Element<'a, Signal> {
+            column![
+                Spacer::new(Orientation::Vertical, Spacing::BasicHeader).build(app),
+                
+                Pad::new(Padding::Micro).content(
+                    Panel::new()
+                        .preset(CARD_PANEL_PRESET)
+                        .width(Width::Shrink)
+                        .height(Height::Fill)
+                        .internal_padding(Padding::Small)
+                        .content(
+                            column(self.page_pointers)
+                            .spacing(Spacing::Small.size())
+                            .into()
+                        )
+                        .build(app),
+                )
+                .build(app)
+            ]
+            .spacing(0)
+            .into()
+        }
+    }
+    impl<'a, Signal> BasicNavigationPanel<'a, Signal> {
+        /// Creates a basic `BasicNavigationPanel`.
+        pub fn new() -> BasicNavigationPanel<'a, Signal> { BasicNavigationPanel { page_pointers: Vec::new() } }
+
+        /// Sets the page pointers of the `BasicNavigationPanel`.
+        pub fn page_pointers(mut self, page_pointers: Vec<Element<'a, Signal>>) -> Self { self.page_pointers = page_pointers; self }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//

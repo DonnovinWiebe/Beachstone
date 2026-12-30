@@ -8,6 +8,6 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-beachstone-core = { path = "../core", version = "0.2.9" }
+beachstone-core = { path = "../core", version = "0.2.10" }
 iced = "0.14.0"
 iced_font_awesome = "0.4.4"

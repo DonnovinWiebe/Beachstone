@@ -91,14 +91,13 @@ pub mod sizing {
     pub enum Height {
         Shrink,
         Fill,
-        Header,
-        ManagementPanel,
         NanoCard,
         MicroCard,
         SmallCard,
         MediumCard,
         LargeCard,
         GinormousCard,
+        BasicHeader,
         Other(f32),
     }
     impl Height {
@@ -107,14 +106,13 @@ pub mod sizing {
         pub fn size(&self) -> f32 {
             match self {
                 Height::Shrink | Height::Fill => { 1.0 }
-                Height::Header => { 80.0 }
-                Height::ManagementPanel => { 150.0 }
                 Height::NanoCard => { 60.0 }
                 Height::MicroCard => { 100.0 }
                 Height::SmallCard => { 200.0 }
                 Height::MediumCard => { 350.0 }
                 Height::LargeCard => { 500.0 }
                 Height::GinormousCard => { 700.0 }
+                Height::BasicHeader => { 80.0 }
                 Height::Other(size) => { *size }
             }
         }
@@ -161,6 +159,7 @@ pub mod sizing {
         Medium,
         Large,
         Ginormous,
+        BasicHeader,
         Other(f32),
     }
     impl Spacing {
@@ -175,6 +174,7 @@ pub mod sizing {
                 Spacing::Medium => { Padding::Medium.size() }
                 Spacing::Large => { Padding::Large.size() }
                 Spacing::Ginormous => { Padding::Ginormous.size() }
+                Spacing::BasicHeader => { Height::BasicHeader.size() + (Padding::Small.size() * 2.0) }
                 Spacing::Other(size) => { Padding::Other(*size).size() }
             }
         }
