@@ -1,9 +1,19 @@
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// STANDARD //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 pub mod standard {
-    use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material, MaterialStyle}, traits::ThemeProvider};
-    use iced::{Color, Element, Length, Theme, widget::{button, container, space}};
-    use crate::{components::{options::{ButtonShape, Orientation}, sizing::{BorderThickness, CornerRadius, Height, Padding, Spacing, TextSize, Width}}, preset::{button::ButtonPreset, panel::PanelPreset}, tooling::IntoIcedColor};
-    
+    use beachstone_core::materials::coloring::MaterialColor;
+    use beachstone_core::materials::material::{Depth, Material, MaterialStyle};
+    use beachstone_core::materials::traits::PageProvider;
+    use beachstone_core::materials::{traits::ThemeProvider};
+    use iced::{Color, Element, Length, Theme};
+    use iced::widget::{button, container, space, text_input};
+    use crate::components::options::ButtonShape;
+use crate::components::sizing::{BorderThickness, CornerRadius, Height, Padding, TextSize, Width};
+    use crate::preset::button::ButtonPreset;
+use crate::preset::panel::PanelPreset;
+use crate::preset::panel_text_input::PanelTextInputPreset;
+    use crate::tooling::IntoIcedColor;
+    use crate::{components::{options::{Orientation}, sizing::{Spacing}}};
+
     /// Defines what a `Widget` needs to have.
     #[must_use = "Widgets do nothing unless added to the view."]
     pub trait Widget<'a, Signal, App: ThemeProvider> {
@@ -64,7 +74,6 @@ pub mod standard {
         color: MaterialColor,
         size: TextSize,
     }
-    // gives widget functionality to the text
     impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Text {
         fn mimic(&self) -> Self {
             Self {
@@ -275,7 +284,7 @@ pub mod standard {
                 color: self.color,
                 depth: self.depth,
                 shape: self.shape,
-                is_active: self.is_active,
+                is_active: true,
                 signal: None,
                 content: None,
             }
@@ -429,6 +438,217 @@ pub mod standard {
         /// Sets the content of the `Button`.
         pub fn content(mut self, content: Element<'a, Signal>) -> Self { self.content = Some(content); self }
     }
+
+
+    
+    /// A simple text input inside of a `Panel`.
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct PanelTextInput<'a, Signal> {
+        material: Material,
+        color: MaterialColor,
+        depth: Depth,
+        width: Width,
+        height: Height,
+        corner_radius: CornerRadius,
+        internal_padding: Padding,
+        placeholder: String,
+        value: String,
+        on_change: Option<Box<dyn Fn(String) -> Signal + 'a>>,
+        on_submit: Option<Signal>,
+        can_submit: bool,
+    }
+    impl<'a, Signal: 'a + Clone, App: ThemeProvider + PageProvider> Widget<'a, Signal, App> for PanelTextInput<'a, Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                material: self.material,
+                color: self.color,
+                depth: self.depth,
+                width: self.width,
+                height: self.height,
+                corner_radius: self.corner_radius,
+                internal_padding: self.internal_padding,
+                placeholder: String::new(),
+                value: String::new(),
+                on_change: None,
+                on_submit: None,
+                can_submit: false,
+            }
+        }
+
+        fn build(self, app: &'a App) -> Element<'a, Signal> {
+            Panel::new()
+                .material(self.material)
+                .color(self.color)
+                .depth(self.depth)
+                .width(self.width)
+                .height(self.height)
+                .corner_radius(self.corner_radius)
+                .internal_padding(self.internal_padding)
+                .content(
+                    // if the on change signal has been populated
+                    if let Some(on_change_signal) = self.on_change {
+                        if let Some(submit_signal) = self.on_submit && self.can_submit {
+                            text_input(&self.placeholder, &self.value)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }, self.corner_radius))
+                                .on_input(on_change_signal)
+                                .on_submit(submit_signal)
+                                .into()
+                        }
+                        else {
+                            text_input(&self.placeholder, &self.value)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }, self.corner_radius))
+                                .on_input(on_change_signal)
+                                .into()
+                        }
+                    }
+                    
+                    // if the on change signal has NOT been populated
+                    else {
+                        if let Some(submit_signal) = self.on_submit && self.can_submit {
+                            text_input(&self.placeholder, &self.value)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }, self.corner_radius))
+                                .on_submit(submit_signal)
+                                .into()
+                        }
+                        else {
+                            text_input(&self.placeholder, &self.value)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }, self.corner_radius))
+                                .into()
+                        }
+                    }
+                )
+                .build(app)
+        }
+    }
+    impl<'a, Signal> PanelTextInput<'a, Signal> {
+        /// Returns a standard text input style.
+        fn style(app: &impl ThemeProvider, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme, text_input::Status) -> text_input::Style {
+            move |_, status| text_input::Style {
+                background: match status {
+                    text_input::Status::Active | text_input::Status::Hovered | text_input::Status::Focused { is_hovered: true | false } => {
+                        material_style.color.materialized(
+                            material_style.material,
+                            material_style.depth,
+                            false,
+                            app.material_theme(),
+                        ).iced().into()
+                    }
+                    
+                    text_input::Status::Disabled => {
+                        MaterialColor::Unavailable.materialized(
+                            material_style.material,
+                            material_style.depth,
+                            true,
+                            app.material_theme(),
+                        ).iced().into()
+                    }
+                },
+                
+                border: iced::Border::default()
+                    .rounded(corner_radius.size())
+                    .width(BorderThickness::Thin.size())
+                    .color(match status {
+                        text_input::Status::Active => {
+                            material_style.color.materialized(
+                                material_style.material,
+                                material_style.depth,
+                                false,
+                                app.material_theme(),
+                            ).iced()
+                        }
+                        
+                        text_input::Status::Hovered | text_input::Status::Focused { is_hovered: true | false } | text_input::Status::Disabled => {
+                            material_style.color.materialized(
+                                material_style.material,
+                                material_style.depth,
+                                true,
+                                app.material_theme(),
+                            ).iced()
+                        }
+                    }),
+                
+                icon: MaterialColor::CardContent.materialized(
+                    material_style.material,
+                    material_style.depth,
+                    false,
+                    app.material_theme(),
+                ).iced().into(),
+                
+                placeholder: MaterialColor::MediumText.materialized(Material::Plastic, Depth::Flat, true, app.material_theme()).iced(),
+                
+                value: MaterialColor::StrongText.materialized(Material::Plastic, Depth::Flat, false, app.material_theme()).iced(),
+                
+                selection: MaterialColor::accent(app.material_theme()).materialized(Material::Plastic, Depth::Flat, false, app.material_theme()).iced(),
+            }
+        }
+        
+        /// Creates a basic `PanelTextInput`.
+        pub fn new() -> PanelTextInput<'a, Signal> {
+            PanelTextInput {
+                material: Material::Plastic,
+                color: MaterialColor::CardContent,
+                depth: Depth::Flat,
+                width: Width::MediumCard,
+                height: Height::Shrink,
+                corner_radius: CornerRadius::Medium,
+                internal_padding: Padding::Micro,
+                placeholder: String::new(),
+                value: String::new(),
+                on_change: None,
+                on_submit: None,
+                can_submit: false,
+            }
+        }
+    
+        /// Conforms a `Scroll` to a given `ScrollPreset`.
+        pub fn preset(self, preset: PanelTextInputPreset) -> Self {
+            let mut panel_text_input = self;
+            if let Some(material) = preset.material { panel_text_input = panel_text_input.material(material) }
+            if let Some(color) = preset.color { panel_text_input = panel_text_input.color(color) }
+            if let Some(depth) = preset.depth { panel_text_input = panel_text_input.depth(depth) }
+            if let Some(width) = preset.width { panel_text_input = panel_text_input.width(width) }
+            if let Some(height) = preset.height { panel_text_input = panel_text_input.height(height) }
+            if let Some(corner_radius) = preset.corner_radius { panel_text_input = panel_text_input.corner_radius(corner_radius) }
+            if let Some(internal_padding) = preset.internal_padding { panel_text_input = panel_text_input.internal_padding(internal_padding) }
+            panel_text_input
+        }
+        
+        /// Sets the material of the `PanelTextInput`.
+        pub fn material(mut self, material: Material) -> Self { self.material = material; self }
+    
+        /// Sets the color of the `PanelTextInput`.
+        pub fn color(mut self, color: MaterialColor) -> Self { self.color = color; self }
+    
+        /// Sets the depth of the `PanelTextInput`.
+        pub fn depth(mut self, depth: Depth) -> Self { self.depth = depth; self }
+    
+        /// Sets the width of the `PanelTextInput`.
+        pub fn width(mut self, width: Width) -> Self { self.width = width; self }
+    
+        /// Sets the height of the `PanelTextInput`.
+        pub fn height(mut self, height: Height) -> Self { self.height = height; self }
+    
+        /// Sets the coner radius of the `PanelTextInput`.
+        pub fn corner_radius(mut self, corner_radius: CornerRadius) -> Self { self.corner_radius = corner_radius; self }
+    
+        /// Sets the internal padding of the `PanelTextInput`.
+        pub fn internal_padding(mut self, internal_padding: Padding) -> Self { self.internal_padding = internal_padding; self }
+
+        /// Sets the placeholder of the `PanelTextInput`.
+        pub fn placeholder(mut self, placeholder: &str) -> Self { self.placeholder = placeholder.to_string(); self }
+
+        /// Sets the value of the `PanelTextInput`.
+        pub fn vale(mut self, value: &str) -> Self { self.value = value.to_string(); self }
+
+        /// Sets the on change signal of the `PanelTextInput`.
+        pub fn on_change(mut self, on_change: impl Fn(String) -> Signal + 'a) -> Self { self.on_change = Some(Box::new(on_change)); self }
+
+        /// Sets the on submit signal of the `PanelTextInput`.
+        pub fn on_submit(mut self, on_submit: Signal) -> Self { self.on_submit = Some(on_submit); self }
+
+        /// Sets the can submit value of the `PanelTextInput`.
+        pub fn can_submit(mut self, can_submit: bool) -> Self { self.can_submit = can_submit; self }
+    }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// STANDARD //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
 
@@ -450,8 +670,8 @@ pub mod compound {
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
     use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
-use crate::preset::panel_scroll::PanelScrollPreset;
-use crate::preset::scroll::ScrollPreset;
+    use crate::preset::panel_scroll::PanelScrollPreset;
+    use crate::preset::scroll::ScrollPreset;
     use iced_font_awesome::fa_icon_solid as icon;
     use crate::widgets::standard::{Panel, Text};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};

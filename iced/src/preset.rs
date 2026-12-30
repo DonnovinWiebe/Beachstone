@@ -122,3 +122,32 @@ pub mod panel_scroll {
         panel_corner_radius: None,
     };
 }
+
+
+
+pub mod panel_text_input {
+    use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material}};
+    use crate::components::sizing::{CornerRadius, Height, Padding, Width};
+    
+    /// Defines a preset for `PanelTextInput`s.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct PanelTextInputPreset {
+        pub material: Option<Material>,
+        pub color: Option<MaterialColor>,
+        pub depth: Option<Depth>,
+        pub width: Option<Width>,
+        pub height: Option<Height>,
+        pub corner_radius: Option<CornerRadius>,
+        pub internal_padding: Option<Padding>,
+    }
+
+    pub const CARD_PANEL_TEXT_INPUT_PRESET: PanelTextInputPreset = PanelTextInputPreset {
+        material: Some(Material::Plastic),
+        color: Some(MaterialColor::Card),
+        depth: Some(Depth::Proud),
+        width: None,
+        height: None,
+        corner_radius: None,
+        internal_padding: None,
+    };
+}
