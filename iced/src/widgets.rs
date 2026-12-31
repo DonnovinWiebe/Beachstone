@@ -667,7 +667,7 @@ pub mod standard {
         pub fn placeholder(mut self, placeholder: &str) -> Self { self.placeholder = placeholder.to_string(); self }
 
         /// Sets the value of the `PanelTextInput`.
-        pub fn vale(mut self, value: &str) -> Self { self.value = value.to_string(); self }
+        pub fn value(mut self, value: &str) -> Self { self.value = value.to_string(); self }
 
         /// Sets the on change signal of the `PanelTextInput`.
         pub fn on_change(mut self, on_change: impl Fn(String) -> Signal + 'a) -> Self { self.on_change = Some(Box::new(on_change)); self }
