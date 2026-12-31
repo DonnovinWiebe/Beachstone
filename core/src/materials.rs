@@ -3,7 +3,7 @@ pub mod traits {
     use crate::materials::coloring::MaterialTheme;
 
     /// Defines what an app has to have.
-    pub trait AppFunctions {
+    pub trait AppFunctions<Signal> {
         /// Gets the `MaterialThemes` selection.
         #[must_use]
         fn material_theme(&self) -> MaterialTheme;
@@ -14,25 +14,26 @@ pub mod traits {
 
         /// Gets the `PageCapsule`s for all standard pages in an app.
         #[must_use]
-        fn standard_page_capsules(&self) -> Vec<PageCapsule>;
+        fn standard_page_capsules(&self) -> Vec<PageCapsule<Signal>>;
 
         /// Gets the `PageCapsule`s for all developer mode pages in an app.
         #[must_use]
-        fn developer_mode_page_capsules(&self) -> Vec<PageCapsule>;
+        fn developer_mode_page_capsules(&self) -> Vec<PageCapsule<Signal>>;
 
         /// Gets the `PageCapsule` for the current page of the app.
         #[must_use]
-        fn current_page_capsule(&self) -> PageCapsule;
+        fn current_page_capsule(&self) -> PageCapsule<Signal>;
     }
 
 
 
     /// Holds general information about a page.
     #[derive(Debug, Clone, PartialEq)]
-    pub struct PageCapsule {
+    pub struct PageCapsule<Signal> {
         pub name: String,
         pub description: String,
         pub icon: String,
+        pub navigate_signal: Signal,
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// APP TRAITS //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
