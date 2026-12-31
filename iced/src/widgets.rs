@@ -3,13 +3,15 @@ pub mod standard {
     use beachstone_core::materials::coloring::MaterialColor;
     use beachstone_core::materials::material::{Depth, Material, MaterialStyle};
     use beachstone_core::materials::traits::AppFunctions;
-    use iced::{Color, Element, Length, Theme};
-    use iced::widget::{button, container, space, text_input};
+    use iced::widget::text_editor::{Action, Content};
+use iced::{Color, Element, Length, Theme};
+    use iced::widget::{button, container, space, text_editor, text_input};
     use crate::components::options::ButtonShape;
     use crate::components::sizing::{BorderThickness, CornerRadius, Height, Padding, TextSize, Width};
     use crate::preset::button::ButtonPreset;
     use crate::preset::panel::PanelPreset;
-    use crate::preset::panel_text_input::PanelTextInputPreset;
+    use crate::preset::panel_text_editor::PanelTextEditorPreset;
+use crate::preset::panel_text_input::PanelTextInputPreset;
     use crate::tooling::IntoIcedColor;
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}};
 
@@ -629,7 +631,7 @@ pub mod standard {
             }
         }
     
-        /// Conforms a `Scroll` to a given `ScrollPreset`.
+        /// Conforms a `PanelTextInput` to a given `PanelTextInputPreset`.
         pub fn preset(self, preset: PanelTextInputPreset) -> Self {
             let mut panel_text_input = self;
             if let Some(material) = preset.material { panel_text_input = panel_text_input.material(material) }
@@ -677,6 +679,199 @@ pub mod standard {
 
         /// Sets the can submit value of the `PanelTextInput`.
         pub fn can_submit(mut self, can_submit: bool) -> Self { self.can_submit = can_submit; self }
+    }
+
+
+
+    /// A simple text editor inside of a `Panel`.
+    #[must_use = "Widgets do nothing unless added to the view."]
+    pub struct PanelTextEditor<'a, Signal> {
+        material: Material,
+        color: MaterialColor,
+        depth: Depth,
+        width: Width,
+        height: Height,
+        corner_radius: CornerRadius,
+        internal_padding: Padding,
+        content: Option<&'a Content>,
+        on_change: Option<Box<dyn Fn(Action) -> Signal + 'a>>,
+    }
+    impl<'a, Signal: 'a + Clone, App: AppFunctions<Signal>> Widget<'a, Signal, App> for PanelTextEditor<'a, Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                material: self.material,
+                color: self.color,
+                depth: self.depth,
+                width: self.width,
+                height: self.height,
+                corner_radius: self.corner_radius,
+                internal_padding: self.internal_padding,
+                content: None,
+                on_change: None,
+            }
+        }
+
+        fn build(self, app: &'a App) -> Element<'a, Signal> {
+            // assuming that the content has been set
+            if let Some(content) = self.content {
+                Panel::new()
+                    .material(self.material)
+                    .color(self.color)
+                    .depth(self.depth)
+                    .width(self.width)
+                    .height(self.height)
+                    .corner_radius(self.corner_radius)
+                    .internal_padding(self.internal_padding)
+                    .content(
+                        // if the on change signal has been populated
+                        if let Some(on_change_signal) = self.on_change {
+                            text_editor(content)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }))
+                                .on_action(on_change_signal)
+                                .into()
+                        }
+                        
+                        // if the on change signal has NOT been populated
+                        else {
+                            text_editor(content)
+                                .style(Self::style(app, MaterialStyle { material: self.material, color: self.color, depth: self.depth }))
+                                .into()
+                        }
+                    )
+                    .build(app)
+            }
+
+            // fallback in case it is not
+            else {
+                Panel::new()
+                    .material(self.material)
+                    .color(self.color)
+                    .depth(self.depth)
+                    .width(self.width)
+                    .height(self.height)
+                    .corner_radius(self.corner_radius)
+                    .internal_padding(self.internal_padding)
+                    .content(
+                        Text::new("NO CONTENT SET")
+                            .size(TextSize::LargeHeading)
+                            .build(app)
+                    )
+                    .build(app)
+            }
+        }
+    }
+    impl<'a, Signal> PanelTextEditor<'a, Signal> {
+        /// Returns a standard text editor style.
+        fn style(app: &impl AppFunctions<Signal>, material_style: MaterialStyle) -> impl Fn(&Theme, text_editor::Status) -> text_editor::Style {
+            move |_, status| text_editor::Style {
+                background: match status {
+                    text_editor::Status::Active | text_editor::Status::Hovered | text_editor::Status::Focused { is_hovered: true | false } => {
+                        material_style.color.materialized(
+                            material_style.material,
+                            material_style.depth,
+                            false,
+                            app.material_theme(),
+                        ).iced().into()
+                    }
+                    
+                    text_editor::Status::Disabled => {
+                        MaterialColor::Unavailable.materialized(
+                            material_style.material,
+                            material_style.depth,
+                            true,
+                            app.material_theme(),
+                        ).iced().into()
+                    }
+                },
+                
+                border: iced::Border::default()
+                    .rounded(CornerRadius::Medium.size())
+                    .width(BorderThickness::Thin.size())
+                    .color(match status {
+                        text_editor::Status::Active => {
+                            material_style.color.materialized(
+                                material_style.material,
+                                material_style.depth,
+                                false,
+                                app.material_theme(),
+                            ).iced()
+                        }
+                        
+                        text_editor::Status::Hovered | text_editor::Status::Focused { is_hovered: true | false } | text_editor::Status::Disabled => {
+                            material_style.color.materialized(
+                                material_style.material,
+                                material_style.depth,
+                                true,
+                                app.material_theme(),
+                            ).iced()
+                        }
+                    }),
+                
+                placeholder: MaterialColor::StrongText.materialized(Material::Plastic, Depth::Flat, true, app.material_theme()).iced(),
+                
+                value: MaterialColor::StrongText.materialized(Material::Plastic, Depth::Flat, false, app.material_theme()).iced(),
+                
+                selection: MaterialColor::accent(app.material_theme()).materialized(Material::Plastic, Depth::Flat, false, app.material_theme()).iced(),
+            }
+        }
+        
+        /// Creates a basic `PanelTextEditor`.
+        pub fn new() -> PanelTextInput<'a, Signal> {
+            PanelTextInput {
+                material: Material::Plastic,
+                color: MaterialColor::CardContent,
+                depth: Depth::Flat,
+                width: Width::MediumField,
+                height: Height::Shrink,
+                corner_radius: CornerRadius::Medium,
+                internal_padding: Padding::Micro,
+                placeholder: String::new(),
+                value: String::new(),
+                on_change: None,
+                on_submit: None,
+                can_submit: false,
+            }
+        }
+        
+        /// Conforms a `PanelTextEditor` to a given `PanelTextEditorPreset`.
+        pub fn preset(self, preset: PanelTextEditorPreset) -> Self {
+            let mut panel_editor_input = self;
+            if let Some(material) = preset.material { panel_editor_input = panel_editor_input.material(material) }
+            if let Some(color) = preset.color { panel_editor_input = panel_editor_input.color(color) }
+            if let Some(depth) = preset.depth { panel_editor_input = panel_editor_input.depth(depth) }
+            if let Some(width) = preset.width { panel_editor_input = panel_editor_input.width(width) }
+            if let Some(height) = preset.height { panel_editor_input = panel_editor_input.height(height) }
+            if let Some(corner_radius) = preset.corner_radius { panel_editor_input = panel_editor_input.corner_radius(corner_radius) }
+            if let Some(internal_padding) = preset.internal_padding { panel_editor_input = panel_editor_input.internal_padding(internal_padding) }
+            panel_editor_input
+        }
+        
+        /// Sets the material of the `PanelTextEditor`.
+        pub fn material(mut self, material: Material) -> Self { self.material = material; self }
+    
+        /// Sets the color of the `PanelTextEditor`.
+        pub fn color(mut self, color: MaterialColor) -> Self { self.color = color; self }
+    
+        /// Sets the depth of the `PanelTextEditor`.
+        pub fn depth(mut self, depth: Depth) -> Self { self.depth = depth; self }
+    
+        /// Sets the width of the `PanelTextEditor`.
+        pub fn width(mut self, width: Width) -> Self { self.width = width; self }
+    
+        /// Sets the height of the `PanelTextEditor`.
+        pub fn height(mut self, height: Height) -> Self { self.height = height; self }
+    
+        /// Sets the coner radius of the `PanelTextEditor`.
+        pub fn corner_radius(mut self, corner_radius: CornerRadius) -> Self { self.corner_radius = corner_radius; self }
+    
+        /// Sets the internal padding of the `PanelTextEditor`.
+        pub fn internal_padding(mut self, internal_padding: Padding) -> Self { self.internal_padding = internal_padding; self }
+
+        /// Sets the content of the `PanelTextEditor`.
+        pub fn content(mut self, content: &'a Content) -> Self { self.content = Some(content); self }
+
+        /// Sets the on change signal of the `PanelTextEditor`.
+        pub fn on_change(mut self, on_change: impl Fn(Action) -> Signal + 'a) -> Self { self.on_change = Some(Box::new(on_change)); self }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// STANDARD //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//

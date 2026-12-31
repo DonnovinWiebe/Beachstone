@@ -151,3 +151,32 @@ pub mod panel_text_input {
         internal_padding: None,
     };
 }
+
+
+
+pub mod panel_text_editor {
+    use beachstone_core::materials::{coloring::MaterialColor, material::{Depth, Material}};
+    use crate::components::sizing::{CornerRadius, Height, Padding, Width};
+    
+    /// Defines a preset for `PanelTextInput`s.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct PanelTextEditorPreset {
+        pub material: Option<Material>,
+        pub color: Option<MaterialColor>,
+        pub depth: Option<Depth>,
+        pub width: Option<Width>,
+        pub height: Option<Height>,
+        pub corner_radius: Option<CornerRadius>,
+        pub internal_padding: Option<Padding>,
+    }
+
+    pub const CARD_PANEL_TEXT_EDITOR_PRESET: PanelTextEditorPreset = PanelTextEditorPreset {
+        material: Some(Material::Plastic),
+        color: Some(MaterialColor::Card),
+        depth: Some(Depth::Proud),
+        width: None,
+        height: None,
+        corner_radius: None,
+        internal_padding: None,
+    };
+}
