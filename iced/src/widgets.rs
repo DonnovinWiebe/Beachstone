@@ -2,8 +2,7 @@
 pub mod standard {
     use beachstone_core::materials::coloring::MaterialColor;
     use beachstone_core::materials::material::{Depth, Material, MaterialStyle};
-    use beachstone_core::materials::traits::PageProvider;
-    use beachstone_core::materials::{traits::ThemeProvider};
+    use beachstone_core::materials::traits::AppFunctions;
     use iced::{Color, Element, Length, Theme};
     use iced::widget::{button, container, space, text_input};
     use crate::components::options::ButtonShape;
@@ -16,7 +15,7 @@ pub mod standard {
 
     /// Defines what a `Widget` needs to have.
     #[must_use = "Widgets do nothing unless added to the view."]
-    pub trait Widget<'a, Signal, App: ThemeProvider> {
+    pub trait Widget<'a, Signal, App: AppFunctions> {
         /// Mimics an existing widget. Please note that only formatting and styling information is copied in most situations.
         fn mimic(&self) -> Self;
         
@@ -35,7 +34,7 @@ pub mod standard {
         orientation: Orientation,
         size: Spacing,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Spacer {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Spacer {
         fn mimic(&self) -> Self {
             Self {
                 orientation: self.orientation,
@@ -73,7 +72,7 @@ pub mod standard {
         padding: Padding,
         content: Option<Element<'a, Signal>>,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Pad<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Pad<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 padding: self.padding,
@@ -104,7 +103,7 @@ pub mod standard {
         color: MaterialColor,
         size: TextSize,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Text {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Text {
         fn mimic(&self) -> Self {
             Self {
                 text: "void".to_string(),
@@ -152,7 +151,7 @@ pub mod standard {
         internal_padding: Padding,
         content: Option<Element<'a, Signal>>,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Panel<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Panel<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 material: self.material,
@@ -199,7 +198,7 @@ pub mod standard {
     }
     impl<'a, Signal> Panel<'a, Signal> {
         /// Returns a standard rounded background style.
-        fn style(app: &impl ThemeProvider, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme) -> container::Style {
+        fn style(app: &impl AppFunctions, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme) -> container::Style {
             move |_| container::Style {
                 background: Some(
                     material_style.color.materialized(
@@ -307,7 +306,7 @@ pub mod standard {
         signal: Option<Signal>,
         content: Option<Element<'a, Signal>>,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Button<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Button<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 material: self.material,
@@ -352,7 +351,7 @@ pub mod standard {
     }
     impl<'a, Signal: 'a> Button<'a, Signal> {
         /// Returns a standard button style.
-        fn style(app: &impl ThemeProvider, material_style: MaterialStyle) -> impl Fn(&Theme, button::Status) -> button::Style {
+        fn style(app: &impl AppFunctions, material_style: MaterialStyle) -> impl Fn(&Theme, button::Status) -> button::Style {
             move |_, status| button::Style {
                 background: Some(match status {
                     button::Status::Active | button::Status::Hovered => {
@@ -487,7 +486,7 @@ pub mod standard {
         on_submit: Option<Signal>,
         can_submit: bool,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider + PageProvider> Widget<'a, Signal, App> for PanelTextInput<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for PanelTextInput<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 material: self.material,
@@ -552,7 +551,7 @@ pub mod standard {
     }
     impl<'a, Signal> PanelTextInput<'a, Signal> {
         /// Returns a standard text input style.
-        fn style(app: &impl ThemeProvider, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme, text_input::Status) -> text_input::Style {
+        fn style(app: &impl AppFunctions, material_style: MaterialStyle, corner_radius: CornerRadius) -> impl Fn(&Theme, text_input::Status) -> text_input::Style {
             move |_, status| text_input::Style {
                 background: match status {
                     text_input::Status::Active | text_input::Status::Hovered | text_input::Status::Focused { is_hovered: true | false } => {
@@ -691,20 +690,20 @@ pub mod standard {
 pub mod compound {
     use beachstone_core::materials::coloring::MaterialColor;
     use beachstone_core::materials::material::{Depth, Material};
-    use beachstone_core::materials::traits::PageProvider;
-    use beachstone_core::materials::{traits::ThemeProvider};
+    use beachstone_core::materials::traits::{AppFunctions, PageCapsule};
     use iced::alignment::Vertical::Center;
     use iced::{Element, Length};
     use iced::widget::{column, container, stack};
     use iced::widget::row;
     use iced::widget::scrollable;
     use iced::widget::scrollable::{Direction, Scrollbar};
+    use crate::components::options::ButtonShape;
     use crate::components::sizing::{CornerRadius, Height, Padding, TextSize, Width};
     use crate::preset::panel::CARD_PANEL_PRESET;
     use crate::preset::panel_scroll::PanelScrollPreset;
     use crate::preset::scroll::ScrollPreset;
     use iced_font_awesome::fa_icon_solid as icon;
-    use crate::widgets::standard::{Pad, Panel, Text};
+    use crate::widgets::standard::{Button, Pad, Panel, Text};
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}, widgets::standard::{Spacer, Widget}};
 
     /// Splits a the content into a `Scroll` with multiple rows/columns.
@@ -721,7 +720,7 @@ pub mod compound {
         width: Width,
         height: Height,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for Scroll<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for Scroll<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 orientation: self.orientation,
@@ -921,7 +920,7 @@ pub mod compound {
         panel_height: Height,
         panel_corner_radius: CornerRadius,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for PanelScroll<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for PanelScroll<'a, Signal> {
         fn mimic(&self) -> Self {
             Self {
                 orientation: self.orientation,
@@ -1095,7 +1094,7 @@ pub mod compound {
     pub struct BasicPageHeader<'a, Signal> {
         additional_content: Vec<Element<'a, Signal>>,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider + PageProvider> Widget<'a, Signal, App> for BasicPageHeader<'a, Signal> {
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for BasicPageHeader<'a, Signal> {
         fn mimic(&self) -> Self { Self { additional_content: Vec::new() } }
 
         fn build(self, app: &'a App) -> Element<'a, Signal> {
@@ -1135,9 +1134,9 @@ pub mod compound {
                                         .content({
                                             row![
                                                 Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
-                                                icon(&app.page_icon()),
+                                                icon(&app.current_page_capsule().icon),
                                                 Spacer::new(Orientation::Horizontal, Spacing::Small).build(app),
-                                                Text::new(&app.page_name())
+                                                Text::new(&app.current_page_capsule().name)
                                                     .size(TextSize::LargeHeading)
                                                     .build(app),
                                                 Spacer::new(Orientation::Horizontal, Spacing::Medium).build(app),
@@ -1176,41 +1175,139 @@ pub mod compound {
     
     /// A simple navigation side panel.
     #[must_use = "Widgets do nothing unless added to the view."]
-    pub struct BasicNavigationPanel<'a, Signal> {
-        page_pointers: Vec<Element<'a, Signal>>,
+    pub struct BasicNavigationPanel<Signal> {
+        include_header_space: bool,
+        /// This is the `Signal` that changes the page in an app.
+        /// 
+        /// It is recommended that the `Signal` takes something of the general form
+        /// `SomeSignalEnum::ChangePageSignal(SomePage)`
+        change_page_signal: Option<Signal>,
     }
-    impl<'a, Signal: 'a + Clone, App: ThemeProvider> Widget<'a, Signal, App> for BasicNavigationPanel<'a, Signal> {
-        fn mimic(&self) -> Self { todo!() }
+    impl<'a, Signal: 'a + Clone, App: AppFunctions> Widget<'a, Signal, App> for BasicNavigationPanel<Signal> {
+        fn mimic(&self) -> Self {
+            Self {
+                include_header_space: self.include_header_space,
+                change_page_signal: None,
+            }
+        }
 
         fn build(self, app: &'a App) -> Element<'a, Signal> {
-            column![
-                Spacer::new(Orientation::Vertical, Spacing::BasicHeader).build(app),
-                
-                Pad::new(Padding::Micro).content(
-                    Panel::new()
-                        .preset(CARD_PANEL_PRESET)
-                        .width(Width::Shrink)
-                        .height(Height::Fill)
-                        .internal_padding(Padding::Small)
-                        .content(
-                            column(self.page_pointers)
-                            .spacing(Spacing::Small.size())
-                            .into()
+            // assuming that the change page signal has been set
+            if let Some(change_page_signal) = self.change_page_signal {
+                // if header space is being included
+                if self.include_header_space {
+                    column![
+                        Spacer::new(Orientation::Vertical, Spacing::BasicHeader).build(app),
+                        
+                        Pad::new(Padding::Micro).content(
+                            Panel::new()
+                                .preset(CARD_PANEL_PRESET)
+                                .width(Width::Shrink)
+                                .height(Height::Fill)
+                                .internal_padding(Padding::Small)
+                                .content(
+                                    column(BasicNavigationPanel::page_pointers(app, change_page_signal))
+                                    .spacing(Spacing::Small.size())
+                                    .into()
+                                )
+                                .build(app),
                         )
-                        .build(app),
-                )
-                .build(app)
-            ]
-            .spacing(0)
-            .into()
+                        .build(app)
+                    ]
+                    .spacing(0)
+                    .into()
+                }
+
+                // if there is no header space being included
+                else {
+                    Pad::new(Padding::Micro).content(
+                        Panel::new()
+                            .preset(CARD_PANEL_PRESET)
+                            .width(Width::Shrink)
+                            .height(Height::Fill)
+                            .internal_padding(Padding::Small)
+                            .content(
+                                column(BasicNavigationPanel::page_pointers(app, change_page_signal))
+                                .spacing(Spacing::Small.size())
+                                .into()
+                            )
+                            .build(app),
+                    )
+                    .build(app)
+                }
+            }
+
+            // fallback in case no change page signal was set
+            else {
+                Text::new("NO CHANGE PAGE SIGNAL SET")
+                    .size(TextSize::LargeHeading)
+                    .build(app)
+            }
         }
     }
-    impl<'a, Signal> BasicNavigationPanel<'a, Signal> {
+    impl<'a, Signal: 'a + Clone> BasicNavigationPanel<Signal> {
+        /// A button that navigates to a specific page.
+        #[must_use]
+        fn page_pointer<App: AppFunctions>(app: &'a App, page_capsule: PageCapsule, change_page_signal: Signal, is_active: bool) -> Element<'a, Signal> {
+            let is_selected = page_capsule == app.current_page_capsule();
+            let color = if is_selected { MaterialColor::accent(app.material_theme()) } else { MaterialColor::CardContent };
+    
+            Button::new()
+                .material(Material::Plastic)
+                .depth(Depth::Proud)
+                .color(color)
+                .shape(ButtonShape::Wide)
+                .is_active(is_active)
+                .signal(change_page_signal)
+                .content(
+                    row![
+                        icon(&page_capsule.icon),
+                        Text::new(&page_capsule.name)
+                            .size(TextSize::Interactable)
+                            .color(MaterialColor::StrongText)
+                            .build(app),
+                    ]
+                    .spacing(Spacing::Large.size())
+                    .into(),
+                )
+                .build(app)
+        }
+        
+        /// All page pointers.
+        #[must_use]
+        fn page_pointers<App: AppFunctions>(app: &'a App, change_page_signal: Signal) -> Vec<Element<'a, Signal>> {
+            let standard_page_capsules = app.standard_page_capsules();
+            let developer_mode_page_capsules = app.developer_mode_page_capsules();
+    
+            let pages = if app.developer_mode() {
+                let mut combined = standard_page_capsules.clone();
+                combined.extend(developer_mode_page_capsules);
+                combined
+            }
+            else {
+                standard_page_capsules
+            };
+            
+            let page_pionters: Vec<_> = pages
+                .into_iter()
+                .map(|page| BasicNavigationPanel::page_pointer(app, page, change_page_signal.clone(), true))
+                .collect();
+            page_pionters
+        }
+        
         /// Creates a basic `BasicNavigationPanel`.
-        pub fn new() -> BasicNavigationPanel<'a, Signal> { BasicNavigationPanel { page_pointers: Vec::new() } }
+        pub fn new() -> BasicNavigationPanel<Signal> {
+            Self {
+                include_header_space: false,
+                change_page_signal: None,
+            }
+        }
 
-        /// Sets the page pointers of the `BasicNavigationPanel`.
-        pub fn page_pointers(mut self, page_pointers: Vec<Element<'a, Signal>>) -> Self { self.page_pointers = page_pointers; self }
+        /// Sets the include header space value of the `BasicNavigationPanel`.
+        pub fn include_header_space(mut self, include_header_space: bool) -> Self { self.include_header_space = include_header_space; self }
+
+        /// Sets the change page signal of the `BasicNavigationPanel`.
+        pub fn on_change_signal(mut self, change_page_signal: Signal) -> Self { self.change_page_signal = Some(change_page_signal); self }
     }
 }
 //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=// COMPOUND //=//=//=//=//=//=//=//=//=//=//=//=//=//=//=//
