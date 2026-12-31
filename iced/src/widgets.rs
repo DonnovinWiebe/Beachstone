@@ -4,14 +4,14 @@ pub mod standard {
     use beachstone_core::materials::material::{Depth, Material, MaterialStyle};
     use beachstone_core::materials::traits::AppFunctions;
     use iced::widget::text_editor::{Action, Content};
-use iced::{Color, Element, Length, Theme};
+    use iced::{Color, Element, Length, Theme};
     use iced::widget::{button, container, space, text_editor, text_input};
     use crate::components::options::ButtonShape;
     use crate::components::sizing::{BorderThickness, CornerRadius, Height, Padding, TextSize, Width};
     use crate::preset::button::ButtonPreset;
     use crate::preset::panel::PanelPreset;
     use crate::preset::panel_text_editor::PanelTextEditorPreset;
-use crate::preset::panel_text_input::PanelTextInputPreset;
+    use crate::preset::panel_text_input::PanelTextInputPreset;
     use crate::tooling::IntoIcedColor;
     use crate::{components::{options::{Orientation}, sizing::{Spacing}}};
 
